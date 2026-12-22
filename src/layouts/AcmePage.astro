@@ -1,0 +1,53 @@
+---
+/**
+ * Page entière de la boutique fictive Acme Corp, pour les démonstrations
+ * où la fiche produit doit être seule (liens d'évitement en tout premier).
+ * Le bandeau de la formation est placé à la fin du code, donc à la fin de la page.
+ */
+import '../styles/global.css';
+import AcmeProduit from '../components/acme/AcmeProduit.astro';
+
+interface Props {
+  titre: string;
+  evitement: 'aucun' | 'classiques' | 'personnalises';
+  defauts?: boolean;
+  version: string;
+  precedent?: { href: string; label: string };
+  suivant?: { href: string; label: string };
+  retour: { href: string; label: string };
+}
+const { titre, evitement, defauts = false, version, precedent, suivant, retour } = Astro.props;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre} - Acme Corp (démonstration)</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="acme-page">
+    <AcmeProduit evitement={evitement} defauts={defauts} pleinePage />
+    <aside class="bandeau-formation zone-sombre" aria-label="Démonstration Access Formation">
+      <p><strong>Démonstration Access Formation.</strong> {version}</p>
+      <ul>
+        {precedent && <li><a href={precedent.href}>{precedent.label}</a></li>}
+        {suivant && <li><a href={suivant.href}>{suivant.label}</a></li>}
+        <li><a href={retour.href}>{retour.label}</a></li>
+      </ul>
+    </aside>
+  </body>
+</html>
+
+<style>
+  .acme-page { display: block; background: #fff; }
+  .bandeau-formation {
+    padding: var(--e-3) var(--e-4);
+    color: #fff;
+    background: var(--terracotta);
+  }
+  .bandeau-formation p { margin: 0 0 var(--e-2); max-width: none; }
+  .bandeau-formation ul { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); list-style: none; margin: 0; padding: 0; }
+  .bandeau-formation a { color: #fff; font-weight: 700; }
+</style>

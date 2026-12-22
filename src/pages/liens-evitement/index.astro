@@ -1,0 +1,91 @@
+---
+import Outil from '../../layouts/Outil.astro';
+---
+<Outil slug="liens-evitement">
+  <h2>L'exercice</h2>
+  <div class="encadre encadre--consigne">
+    <p>Ouvrez chaque version de la fiche produit, puis, <strong>sans toucher à la souris</strong> :</p>
+    <ol>
+      <li>Appuyez une fois sur <kbd>Tab</kbd> dès le chargement de la page. Que se passe-t-il ?</li>
+      <li>Essayez d'atteindre le bouton « Ajouter au panier » le plus vite possible. Comptez vos tabulations.</li>
+      <li>Validez un lien avec <kbd>Entrée</kbd>, puis continuez avec <kbd>Tab</kbd>.</li>
+    </ol>
+  </div>
+
+  <ul class="versions" role="list">
+    <li class="version">
+      <h3><a href="/liens-evitement/sans/">Version 1 : sans lien d'évitement</a></h3>
+      <p>Il faut traverser le logo, la recherche, le compte, le panier, les six rayons et le fil d'Ariane : <strong>19 tabulations</strong> pour atteindre « Ajouter au panier ».</p>
+    </li>
+    <li class="version">
+      <h3><a href="/liens-evitement/classiques/">Version 2 : liens classiques</a></h3>
+      <p>« Aller au contenu », « Aller au menu », « Aller à la recherche ». Conforme au RGAA, utile, mais générique.</p>
+    </li>
+    <li class="version">
+      <h3><a href="/liens-evitement/personnalises/">Version 3 : liens personnalisés</a></h3>
+      <p>Les liens s'adaptent à ce qu'on vient faire sur une fiche produit : choisir et acheter, lire la description, lire les avis. <strong>6 touches</strong> pour atteindre « Ajouter au panier ».</p>
+    </li>
+  </ul>
+
+  <h2>À retenir</h2>
+  <div class="encadre encadre--critere">
+    <p><strong>Critère RGAA 12.7.</strong> Dans chaque page web, un lien d'évitement ou d'accès rapide à la zone de contenu principal est-il présent (hors cas particuliers) ?</p>
+  </div>
+  <ul>
+    <li>Au minimum un lien vers le contenu principal. Ajoutez la recherche si le site en a une.</li>
+    <li>En haut de la page et en premier dans le code (en deuxième si une bannière de cookies passe avant).</li>
+    <li>Toujours visible, ou masqué mais affiché dès qu'il reçoit le focus.</li>
+    <li>Qui s'en sert ? Les personnes aveugles, les personnes qui naviguent au clavier, celles qui utilisent une loupe d'écran, et les initiés pressés.</li>
+  </ul>
+
+  <h2>La bonne pratique UX : personnaliser selon la page</h2>
+  <p>
+    Personne n'arrive sur une fiche produit pour lire le menu. On y vient pour choisir, acheter, se renseigner ou lire les avis.
+    Les liens d'évitement peuvent proposer ces raccourcis, comme un sommaire d'actions. Ils coûtent quelques lignes de code
+    et changent l'expérience au clavier et au lecteur d'écran.
+  </p>
+  <details>
+    <summary>Voir le code de la version personnalisée</summary>
+    <pre><code>{`<nav class="evitement" aria-label="Accès rapide">
+  <ul>
+    <li><a href="#achat">Choisir le coloris et ajouter au panier</a></li>
+    <li><a href="#description">Lire la description</a></li>
+    <li><a href="#avis">Lire les 128 avis clients</a></li>
+    <li><a href="#contenu">Aller au contenu</a></li>
+    <li><a href="#recherche">Aller à la recherche</a></li>
+  </ul>
+</nav>
+
+<!-- Les zones cibles reçoivent le focus grâce à tabindex="-1" -->
+<div id="achat" tabindex="-1">…</div>`}</code></pre>
+    <pre><code>{`/* Masqué, puis affiché dès qu'un des liens a le focus */
+.evitement { position: absolute; transform: translateY(-100%); }
+.evitement:focus-within { transform: none; }`}</code></pre>
+  </details>
+  <p>Idées de liens personnalisés pour d'autres pages :</p>
+  <ul>
+    <li>Page de résultats de recherche : « Aller aux résultats », « Aller aux filtres », « Modifier ma recherche ».</li>
+    <li>Article : « Aller au sommaire », « Aller aux commentaires ».</li>
+    <li>Tunnel de commande : « Aller au récapitulatif », « Aller au paiement ».</li>
+  </ul>
+</Outil>
+
+<style>
+  .versions {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--e-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    margin-bottom: var(--e-5);
+  }
+  .version {
+    background: var(--blanc);
+    border: 2px solid var(--bordure);
+    border-top: 0.5rem solid var(--terracotta);
+    border-radius: var(--rayon);
+    padding: var(--e-3) var(--e-4);
+  }
+  .version h3 { margin-top: 0; font-size: 1.25rem; }
+  .version p { margin: 0; }
+</style>

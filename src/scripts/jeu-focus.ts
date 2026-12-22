@@ -75,6 +75,8 @@ if (plateau) {
       sessionStorage.setItem(CLE_TEMPS, JSON.stringify(temps));
     } catch { /* stockage indisponible : on continue sans score */ }
     annoncer(`Bravo, niveau ${numero} réussi en ${formater(ecoule)}.`);
+    // Pour le futur module de sessions en direct (docs/sessions-live.md)
+    window.dispatchEvent(new CustomEvent('focus-niveau-reussi', { detail: { niveau: numero, temps: Math.round(ecoule) } }));
     window.setTimeout(() => { window.location.href = suivant; }, 700);
   };
   const rater = (tuile: HTMLButtonElement) => {

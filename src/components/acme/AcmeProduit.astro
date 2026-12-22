@@ -1,0 +1,491 @@
+---
+/**
+ * Fiche produit de la boutique fictive Acme Corp.
+ * Réutilisée par : liens d'évitement, lecteur d'écran, simulateur, parcours.
+ *
+ * Props :
+ * - evitement : 'aucun' | 'classiques' | 'personnalises'
+ * - defauts : ajoute les défauts d'accessibilité « habituels » du web
+ *   (image sans alt, bouton icône sans nom, couleur seule, liens vagues...)
+ * - pleinePage : la fiche est la page entière (balises main/header de page)
+ */
+interface Props {
+  evitement?: 'aucun' | 'classiques' | 'personnalises';
+  defauts?: boolean;
+  pleinePage?: boolean;
+  id?: string;
+}
+const { evitement = 'aucun', defauts = false, pleinePage = false, id = 'acme' } = Astro.props;
+const Principal = pleinePage ? 'main' : 'div';
+const Entete = pleinePage ? 'header' : 'div';
+const Pied = pleinePage ? 'footer' : 'div';
+// Niveaux de titres : la fiche commence en h1 en pleine page, en h2 quand elle est intégrée
+const T1 = pleinePage ? 'h1' : 'h2';
+const T2 = pleinePage ? 'h2' : 'h3';
+const T3 = pleinePage ? 'h3' : 'h4';
+
+const coloris = [
+  { valeur: 'gris', nom: 'Gris ardoise', couleur: '#7d858c', image: '/acme/panier-gris.svg' },
+  { valeur: 'rouge', nom: 'Rouge brique', couleur: '#b3262d', image: '/acme/panier-rouge.svg' },
+  { valeur: 'vert', nom: 'Vert sapin', couleur: '#3f7d3a', image: '/acme/panier-vert.svg' },
+];
+---
+<div class="acme" id={id} data-acme data-defauts={defauts ? '' : undefined}>
+  {evitement === 'classiques' && (
+    <nav class="acme-evitement" aria-label="Accès rapide">
+      <ul>
+        <li><a href={`#${id}-contenu`}>Aller au contenu</a></li>
+        <li><a href={`#${id}-menu`}>Aller au menu</a></li>
+        <li><a href={`#${id}-recherche`}>Aller à la recherche</a></li>
+      </ul>
+    </nav>
+  )}
+  {evitement === 'personnalises' && (
+    <nav class="acme-evitement" aria-label="Accès rapide">
+      <ul>
+        <li><a href={`#${id}-achat`}>Choisir le coloris et ajouter au panier</a></li>
+        <li><a href={`#${id}-description`}>Lire la description</a></li>
+        <li><a href={`#${id}-avis`}>Lire les 128 avis clients</a></li>
+        <li><a href={`#${id}-contenu`}>Aller au contenu</a></li>
+        <li><a href={`#${id}-recherche`}>Aller à la recherche</a></li>
+      </ul>
+    </nav>
+  )}
+
+  <Entete class="acme-entete">
+    <div class="acme-entete__haut">
+      <a href={`#${id}`} class="acme-logo" data-acme-lien-mort>
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="6" fill="#f26b1d" />
+          <path d="M8 31 L20 8 L32 31 H25 L20 20 L15 31 Z" fill="#1b2a49" />
+        </svg>
+        <span>ACME<span class="acme-logo__corp">Corp</span></span>
+        <span class="sr-only">, accueil de la boutique</span>
+      </a>
+      <form class="acme-recherche" role="search" action="#" data-acme-recherche>
+        <label for={`${id}-recherche`} class="sr-only">Rechercher dans la boutique</label>
+        <input type="search" id={`${id}-recherche`} name="q" placeholder="Rechercher un produit" tabindex={undefined} />
+        <button type="submit" class="acme-recherche__bouton">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
+          {defauts ? null : <span class="sr-only">Rechercher</span>}
+        </button>
+      </form>
+      <a href={`#${id}`} class="acme-compte" data-acme-lien-mort>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6Z"/></svg>
+        <span>Mon compte</span>
+      </a>
+      <a href={`#${id}`} class="acme-panier" data-acme-lien-mort>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.5 4H5.2l-.9-2H1Z"/></svg>
+        <span>Panier</span>
+        <span class="acme-panier__nb" data-acme-compteur>0</span>
+        <span class="sr-only">article(s)</span>
+      </a>
+    </div>
+    <nav class="acme-rayons" id={`${id}-menu`} aria-label="Rayons de la boutique" tabindex="-1">
+      <ul>
+        {['Maison', 'Jardin', 'Bricolage', 'Animaux', 'Cuisine', 'Promotions'].map((r) => (
+          <li><a href={`#${id}`} data-acme-lien-mort aria-current={r === 'Animaux' ? 'true' : undefined}>{r}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </Entete>
+
+  <Principal class="acme-principal" id={`${id}-contenu`} tabindex="-1">
+    <nav class="acme-ariane" aria-label="Fil d'Ariane">
+      <ol>
+        <li><a href={`#${id}`} data-acme-lien-mort>Accueil</a></li>
+        <li><a href={`#${id}`} data-acme-lien-mort>Animaux</a></li>
+        <li><a href={`#${id}`} data-acme-lien-mort>Chiens</a></li>
+        <li><span aria-current="page">Panier douillet</span></li>
+      </ol>
+    </nav>
+
+    <img
+      class="acme-banniere"
+      src="/acme/banniere-soldes.svg"
+      width="1200"
+      height="300"
+      alt={defauts ? 'Bannière promo' : 'Soldes d\'hiver : moins 30 % sur tout le rayon Animaux avec le code CHIEN30, jusqu\'au 31 janvier.'}
+      data-acme-texte-image
+    />
+
+    <section class="acme-produit" aria-labelledby={`${id}-titre`}>
+      <div class="acme-galerie">
+        <img
+          class="acme-galerie__principale"
+          src="/acme/panier-gris.svg"
+          width="400"
+          height="300"
+          alt="Panier pour chien rond en tissu gris ardoise, un chien endormi dedans."
+          data-acme-image-principale
+        />
+        <div class="acme-galerie__vignettes">
+          <img src="/acme/panier-dessus.svg" width="400" height="300" alt="Le panier vu de face, avec son coussin amovible." />
+          {defauts
+            ? <img src="/acme/IMG_2034_final_v2.svg" width="400" height="300" />
+            : <img src="/acme/IMG_2034_final_v2.svg" width="400" height="300" alt="Un chien couché, la tête posée sur le rebord du panier." />}
+        </div>
+      </div>
+
+      <div class="acme-infos" id={`${id}-achat`} tabindex="-1">
+        <p class="acme-marque">Acme Animaux</p>
+        <T1 id={`${id}-titre`} class="acme-titre">Panier douillet pour chien</T1>
+        <p class="acme-note">
+          <span class="acme-etoiles" aria-hidden="true">★★★★<span class="acme-etoiles__demi">★</span></span>
+          {defauts
+            ? <span aria-hidden="true">(128)</span>
+            : <span>4,5 sur 5, <a href={`#${id}-avis`}>128 avis</a></span>}
+        </p>
+
+        <p class="acme-prix">
+          {defauts ? (
+            <>
+              <span class="acme-prix__actuel">39,90 €</span>
+              <span class="acme-prix__ancien acme-prix__ancien--couleur">56,99 €</span>
+            </>
+          ) : (
+            <>
+              <span class="acme-prix__actuel"><span class="sr-only">Prix soldé : </span>39,90 €</span>
+              <del class="acme-prix__ancien"><span class="sr-only">au lieu de </span>56,99 €</del>
+              <span class="acme-prix__remise">-30 %</span>
+            </>
+          )}
+        </p>
+
+        <fieldset class="acme-coloris">
+          <legend>Coloris : <span data-acme-coloris-nom>{defauts ? '' : 'Gris ardoise'}</span></legend>
+          <div class="acme-coloris__liste">
+            {coloris.map((c, i) => (
+              <label class="acme-pastille">
+                <input type="radio" name={`${id}-coloris`} value={c.valeur} checked={i === 0} data-image={c.image} data-nom={c.nom} />
+                <span class="acme-pastille__rond" style={`background:${c.couleur}`} aria-hidden="true"></span>
+                <span class:list={['acme-pastille__nom', { 'sr-only': defauts }]}>{c.nom}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="acme-ligne">
+          <label for={`${id}-taille`}>Taille</label>
+          <select id={`${id}-taille`}>
+            <option>S, 50 cm (petit chien)</option>
+            <option selected>M, 70 cm (chien moyen)</option>
+            <option>L, 90 cm (grand chien)</option>
+          </select>
+        </div>
+
+        {defauts ? (
+          <p class="acme-stock"><span class="acme-stock__point" aria-hidden="true"></span> Stock</p>
+        ) : (
+          <p class="acme-stock"><span class="acme-stock__point" aria-hidden="true"></span> En stock, livré demain chez vous</p>
+        )}
+
+        <div class="acme-achat">
+          <div class="acme-quantite">
+            <label for={`${id}-quantite`}>Quantité</label>
+            <input type="number" id={`${id}-quantite`} value="1" min="1" max="10" inputmode="numeric" />
+          </div>
+          <button type="button" class="acme-bouton" id={`${id}-ajout`} data-acme-ajout>Ajouter au panier</button>
+          <button type="button" class="acme-favori" aria-pressed="false" data-acme-favori>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4 6.4 4c2.2 0 3.6 1.3 4.6 2.6C12 5.3 13.4 4 15.6 4 19.7 4 21.6 8.4 20 11.7 17.5 16.4 12 21 12 21Z"/></svg>
+            {defauts ? null : <span class="sr-only">Ajouter aux favoris</span>}
+          </button>
+        </div>
+        <p class="acme-message" data-acme-message aria-live="polite"></p>
+        <ul class="acme-avantages">
+          <li>Livraison offerte dès 49 €</li>
+          <li>Retour gratuit sous 30 jours</li>
+          <li>Housse lavable à 30 °C</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="acme-section" id={`${id}-description`} tabindex="-1" aria-labelledby={`${id}-titre-desc`}>
+      <T2 id={`${id}-titre-desc`}>Description</T2>
+      <p>
+        Ce panier rond accueille votre chien dans un nid moelleux. Ses rebords surélevés soutiennent la tête
+        et rassurent les chiens qui aiment se blottir. Le coussin est réversible : face douce pour l'hiver,
+        face fraîche pour l'été.
+      </p>
+      <p>
+        Le tissu est fabriqué à partir de bouteilles recyclées.
+        {defauts
+          ? <a href={`#${id}`} data-acme-lien-mort>En savoir plus</a>
+          : <a href={`#${id}`} data-acme-lien-mort>En savoir plus sur nos tissus recyclés</a>}
+      </p>
+      <table class="acme-tableau">
+        <caption>Caractéristiques techniques</caption>
+        <tbody>
+          <tr><th scope="row">Dimensions (taille M)</th><td>70 × 55 × 20 cm</td></tr>
+          <tr><th scope="row">Matière</th><td>Polyester recyclé, garnissage fibre creuse</td></tr>
+          <tr><th scope="row">Entretien</th><td>Housse lavable en machine à 30 °C</td></tr>
+          <tr><th scope="row">Fond</th><td>Antidérapant</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="acme-section" id={`${id}-avis`} tabindex="-1" aria-labelledby={`${id}-titre-avis`}>
+      <T2 id={`${id}-titre-avis`}>Avis clients</T2>
+      <p>Note moyenne : 4,5 sur 5, sur 128 avis.</p>
+      <ul class="acme-avis">
+        <li>
+          <p class="acme-avis__auteur">Sophie, propriétaire d'un beagle <span class="acme-avis__note">5 sur 5</span></p>
+          <p>Mon chien ne le quitte plus. La housse passe très bien en machine.</p>
+        </li>
+        <li>
+          <p class="acme-avis__auteur">Karim, propriétaire d'un berger australien <span class="acme-avis__note">4 sur 5</span></p>
+          <p>Très confortable. Prenez une taille au-dessus pour les chiens qui dorment étalés.</p>
+        </li>
+        <li>
+          <p class="acme-avis__auteur">Lucie, propriétaire d'un teckel <span class="acme-avis__note">5 sur 5</span></p>
+          <p>Les rebords sont parfaits pour poser sa tête. Il ronfle encore plus qu'avant.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="acme-section" aria-labelledby={`${id}-titre-assoc`}>
+      <T2 id={`${id}-titre-assoc`}>Souvent achetés ensemble</T2>
+      <ul class="acme-associes">
+        {[
+          { nom: 'Gamelle antidérapante', prix: '12,90 €', image: '/acme/gamelle.svg' },
+          { nom: 'Laisse réfléchissante', prix: '19,90 €', image: '/acme/laisse.svg' },
+          { nom: 'Os à mâcher', prix: '7,50 €', image: '/acme/jouet.svg' },
+        ].map((p) => (
+          <li class="acme-carte">
+            <img src={p.image} width="400" height="300" alt="" />
+            <T3 class="acme-carte__titre"><a href={`#${id}`} data-acme-lien-mort>{p.nom}</a></T3>
+            <p>{p.prix}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </Principal>
+
+  <Pied class="acme-pied">
+    <form class="acme-newsletter" action="#" data-acme-newsletter>
+      {defauts ? (
+        <input type="email" placeholder="Votre e-mail pour -10 %" />
+      ) : (
+        <>
+          <label for={`${id}-email`}>Recevez -10 % sur votre prochaine commande</label>
+          <input type="email" id={`${id}-email`} autocomplete="email" aria-describedby={`${id}-email-aide`} />
+          <span id={`${id}-email-aide`} class="acme-aide">Format : nom@domaine.fr</span>
+        </>
+      )}
+      <button type="submit" class="acme-bouton acme-bouton--clair">{defauts ? 'OK' : 'Je m\'inscris à la lettre d\'information'}</button>
+    </form>
+    <p>Acme Corp, boutique fictive créée pour la formation. Aucun produit n'est vendu.</p>
+  </Pied>
+</div>
+
+<script src="../../scripts/acme.ts"></script>
+
+<style is:global>
+  .acme {
+    --acme-marine: #1b2a49;
+    --acme-orange: #f26b1d;
+    --acme-orange-fonce: #b33a0b;
+    --acme-jaune: #ffc93c;
+    --acme-gris: #5b6475;
+    --acme-fond: #f6f3ee;
+    --acme-rouge: #b3262d;
+    --acme-vert: #2e7d32;
+    --focus-couleur: #1b2a49;
+    --focus-halo: #ffc93c;
+    position: relative;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--acme-marine);
+    background: #fff;
+    text-align: left;
+  }
+  .acme h1, .acme h2, .acme h3, .acme h4 { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; margin: 0 0 0.75rem; }
+  .acme a { color: var(--acme-marine); }
+  .acme p, .acme li { max-width: none; }
+
+  .acme-evitement ul { list-style: none; margin: 0; padding: 0; }
+  .acme-evitement {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--acme-marine);
+    transform: translateY(-100%);
+  }
+  .acme-evitement:focus-within { transform: none; }
+  .acme-evitement ul { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; }
+  .acme-evitement a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font-weight: 700;
+    color: var(--acme-marine);
+    background: var(--acme-jaune);
+    border-radius: 0.35rem;
+    --focus-couleur: #fff;
+    --focus-halo: var(--acme-marine);
+  }
+
+  .acme-entete { background: var(--acme-marine); color: #fff; --focus-couleur: #fff; --focus-halo: var(--acme-orange-fonce); }
+  .acme-entete a { color: #fff; }
+  .acme-entete__haut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .acme-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+  .acme-logo__corp { font-size: 0.9rem; font-weight: 400; margin-left: 0.25rem; color: var(--acme-jaune); }
+  .acme-recherche { display: flex; flex: 1 1 14rem; }
+  .acme-recherche input {
+    flex: 1;
+    min-width: 0;
+    border: 2px solid #fff;
+    border-radius: 0.35rem 0 0 0.35rem;
+    font-size: 1rem;
+  }
+  .acme-recherche__bouton {
+    min-width: 2.75rem;
+    border: 2px solid #fff;
+    border-radius: 0 0.35rem 0.35rem 0;
+    color: var(--acme-marine);
+    background: var(--acme-jaune);
+    cursor: pointer;
+  }
+  .acme-compte, .acme-panier {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .acme-compte:hover span, .acme-panier:hover span { text-decoration: underline; }
+  .acme-panier__nb {
+    min-width: 1.5rem;
+    padding: 0 0.35rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--acme-marine);
+    background: var(--acme-jaune);
+    border-radius: 1rem;
+  }
+  .acme-rayons { background: #24365c; }
+  .acme-rayons:focus { outline: none; box-shadow: none; }
+  .acme-rayons ul { display: flex; flex-wrap: wrap; gap: 0 0.5rem; list-style: none; margin: 0; padding: 0 1rem; }
+  .acme-rayons a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    text-decoration: none;
+    border-bottom: 4px solid transparent;
+  }
+  .acme-rayons a:hover { text-decoration: underline; }
+  .acme-rayons a[aria-current] { border-bottom-color: var(--acme-orange); font-weight: 700; }
+
+  .acme-principal { display: block; padding: 1rem 1.25rem 2rem; }
+  .acme-principal:focus { outline: none; box-shadow: none; }
+  .acme-ariane ol { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0 0 1rem; padding: 0; font-size: 0.95rem; }
+  .acme-ariane li + li::before { content: '›'; margin-right: 0.35rem; color: var(--acme-gris); }
+  .acme-banniere { display: block; width: 100%; max-width: 48rem; height: auto; border-radius: 0.5rem; margin-bottom: 1.5rem; }
+
+  .acme-produit { display: grid; gap: 1.5rem; grid-template-columns: 1fr; margin-bottom: 2rem; }
+  @media (min-width: 52rem) { .acme-produit { grid-template-columns: 1.1fr 1fr; } }
+  .acme-galerie__principale { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
+  .acme-galerie__vignettes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+  .acme-galerie__vignettes img { width: 100%; height: auto; border-radius: 0.5rem; }
+  .acme-infos:focus { outline: none; box-shadow: none; }
+  .acme-infos:focus-visible { outline: 3px solid var(--acme-marine); outline-offset: 6px; }
+  .acme-marque { margin: 0; color: var(--acme-gris); font-weight: 600; }
+  .acme-titre { font-size: 2rem; }
+  .acme-section > h2, .acme-section > h3 { font-size: 1.5rem; }
+  .acme-note { display: flex; align-items: center; gap: 0.5rem; }
+  .acme-etoiles { color: #b8860b; letter-spacing: 0.1em; font-size: 1.25rem; }
+  .acme-etoiles__demi { opacity: 0.4; }
+  .acme-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; }
+  .acme-prix__actuel { font-size: 2rem; font-weight: 800; color: var(--acme-rouge); }
+  .acme-prix__ancien { color: var(--acme-gris); font-size: 1.1rem; }
+  .acme-prix__ancien--couleur { color: #c9c3ba; }
+  .acme-prix__remise { padding: 0.1rem 0.5rem; font-weight: 700; color: #fff; background: var(--acme-rouge); border-radius: 0.25rem; }
+  .acme-coloris { border: 0; padding: 0; margin: 0 0 1rem; }
+  .acme-coloris legend { font-weight: 700; padding: 0; margin-bottom: 0.5rem; }
+  .acme-coloris__liste { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .acme-pastille { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-weight: 400; cursor: pointer; }
+  .acme-pastille input { position: absolute; opacity: 0; width: 3rem; height: 3rem; margin: 0; cursor: pointer; }
+  .acme-pastille__rond { width: 3rem; height: 3rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #8a8f99; }
+  .acme-pastille input:checked + .acme-pastille__rond { box-shadow: 0 0 0 4px var(--acme-marine); }
+  .acme-pastille input:focus-visible + .acme-pastille__rond { outline: 3px solid var(--acme-marine); outline-offset: 5px; }
+  .acme-pastille__nom { font-size: 0.9rem; }
+  .acme-ligne { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; max-width: 20rem; }
+  .acme-ligne select { font-size: 1rem; }
+  .acme-stock { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--acme-vert); }
+  .acme-stock__point { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #3fae49; }
+  .acme-achat { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+  .acme-quantite { display: flex; flex-direction: column; gap: 0.25rem; }
+  .acme-quantite input { width: 5rem; font-size: 1rem; }
+  .acme-bouton {
+    min-height: 3rem;
+    padding: 0.5rem 1.5rem;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--acme-orange-fonce);
+    border: 2px solid var(--acme-orange-fonce);
+    border-radius: 0.35rem;
+    cursor: pointer;
+  }
+  .acme-bouton:hover { background: #8f2e09; text-decoration: underline; }
+  .acme-bouton--clair { color: var(--acme-marine); background: var(--acme-jaune); border-color: var(--acme-jaune); font-size: 1rem; }
+  .acme-bouton--clair:hover { background: #ffd970; }
+  .acme-favori {
+    width: 3rem;
+    height: 3rem;
+    color: var(--acme-rouge);
+    background: #fff;
+    border: 2px solid #8a8f99;
+    border-radius: 0.35rem;
+    cursor: pointer;
+  }
+  .acme-favori[aria-pressed='false'] svg path { fill: none; stroke: currentColor; stroke-width: 2; }
+  .acme-message { min-height: 1.5rem; font-weight: 700; color: var(--acme-vert); margin: 0.5rem 0; }
+  .acme-avantages { padding-left: 1.2rem; color: var(--acme-gris); }
+
+  .acme-section { margin-bottom: 2rem; }
+  .acme-section:focus { outline: none; box-shadow: none; }
+  .acme-section:focus-visible { outline: 3px solid var(--acme-marine); outline-offset: 6px; }
+  .acme-tableau { max-width: 40rem; }
+  .acme-tableau th { background: var(--acme-fond); width: 40%; }
+  .acme-avis { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .acme-avis li { background: var(--acme-fond); padding: 1rem; border-radius: 0.5rem; }
+  .acme-avis__auteur { font-weight: 700; margin-bottom: 0.25rem; }
+  .acme-avis__note { font-weight: 400; color: var(--acme-gris); margin-left: 0.5rem; }
+  .acme-associes { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  .acme-carte { background: var(--acme-fond); border-radius: 0.5rem; padding: 0.75rem; }
+  .acme-carte img { width: 100%; height: auto; border-radius: 0.35rem; }
+  .acme-carte__titre { font-size: 1.1rem; margin: 0.5rem 0 0.25rem; }
+  .acme-carte p { margin: 0; font-weight: 700; }
+
+  .acme-pied { display: block; padding: 1.5rem 1.25rem; color: #fff; background: var(--acme-marine); --focus-couleur: #fff; --focus-halo: var(--acme-marine); }
+  .acme-pied p { margin: 1rem 0 0; color: #dfe5f0; }
+  .acme-newsletter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+  .acme-newsletter label { flex-basis: 100%; }
+  .acme-newsletter input { min-width: 16rem; font-size: 1rem; }
+  .acme-aide { flex-basis: 100%; order: 3; font-size: 0.9rem; color: #dfe5f0; }
+</style>

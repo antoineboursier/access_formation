@@ -1,0 +1,175 @@
+---
+import Outil from '../../layouts/Outil.astro';
+import AcmeProduit from '../../components/acme/AcmeProduit.astro';
+import '../../styles/vue-lecteur.css';
+---
+<Outil slug="lecteur-ecran" evitement={[{ href: '#reglages', label: 'Aller aux réglages' }, { href: '#demo', label: 'Aller à la boutique' }]}>
+  <h2>Comment ça marche</h2>
+  <div class="encadre encadre--consigne">
+    <ul>
+      <li>Naviguez dans la boutique avec <kbd>Tab</kbd> : le bandeau en bas de l'écran affiche ce qu'un lecteur d'écran annoncerait.</li>
+      <li>Utilisez « Élément suivant » pour une <strong>lecture linéaire</strong>, comme avec les flèches d'un lecteur d'écran : titres, textes, images, tout y passe.</li>
+      <li>Activez la <strong>vue lecteur d'écran</strong> pour voir ce qui reste de la page quand on ne la voit plus.</li>
+    </ul>
+    <p>Les annonces imitent NVDA en français. C'est une approximation pédagogique : rien ne remplace un test avec un vrai lecteur d'écran.</p>
+  </div>
+
+  <h2 id="reglages" tabindex="-1">Réglages</h2>
+  <fieldset>
+    <legend>Version de la boutique</legend>
+    <div class="choix">
+      <input type="radio" name="version" id="v-defauts" value="defauts" checked />
+      <label for="v-defauts">Telle qu'on la trouve souvent<span class="aide">Image sans alt, boutons sans nom, liens vagues, champ sans label.</span></label>
+    </div>
+    <div class="choix">
+      <input type="radio" name="version" id="v-corrigee" value="corrigee" />
+      <label for="v-corrigee">Corrigée<span class="aide">Les mêmes éléments, avec des noms accessibles pertinents.</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Affichage et son</legend>
+    <div class="choix">
+      <input type="checkbox" id="opt-vue" />
+      <label for="opt-vue">Vue lecteur d'écran<span class="aide">Les images sont remplacées par leur alternative, les décors disparaissent, le texte caché apparaît en pointillés violets.</span></label>
+    </div>
+    <div class="choix">
+      <input type="checkbox" id="opt-voix" />
+      <label for="opt-voix">Faire parler la voix<span class="aide">Synthèse vocale du navigateur. Pensez au son de la salle.</span></label>
+    </div>
+  </fieldset>
+
+  <h2 id="demo" tabindex="-1">La boutique</h2>
+  <div class="demo" data-demo>
+    <div data-version="defauts"><AcmeProduit id="acme-d" defauts /></div>
+    <div data-version="corrigee" hidden><AcmeProduit id="acme-c" /></div>
+  </div>
+
+  <h2>Ce qu'il faut remarquer</h2>
+  <ul>
+    <li>La vignette sans attribut <code>alt</code> : le lecteur lit « IMG_2034_final_v2.svg ».</li>
+    <li>La bannière : tout le texte est dans l'image. Avec l'alternative « Bannière promo », le code promo disparaît.</li>
+    <li>Le bouton favori et le bouton de recherche : seulement « bouton ». À quoi servent-ils ?</li>
+    <li>Le prix barré : dans la version avec défauts, impossible de savoir que 56,99 € est l'ancien prix.</li>
+    <li>Les pastilles de coloris et le point de stock : l'information n'est portée que par la couleur.</li>
+    <li>La lettre d'information : sans label, le placeholder est lu, puis disparaît à la saisie. Et le bouton dit « OK ».</li>
+  </ul>
+
+  <div class="sous-titres zone-sombre" role="region" aria-label="Sous-titres du lecteur d'écran">
+    <div class="sous-titres__texte">
+      <p class="sous-titres__etiquette" aria-hidden="true">Le lecteur d'écran dit :</p>
+      <p class="sous-titres__annonce" data-annonce>Appuyez sur Tab dans la boutique, ou sur « Élément suivant ».</p>
+      <p class="sous-titres__defaut" data-defaut hidden></p>
+    </div>
+    <div class="sous-titres__actions">
+      <button type="button" class="bouton bouton--clair" data-lineaire="precedent">Élément précédent</button>
+      <button type="button" class="bouton bouton--clair" data-lineaire="suivant">Élément suivant</button>
+    </div>
+  </div>
+</Outil>
+
+<script>
+  import { annoncer, lectureLineaire, vueLecteur, type Annonce, type Morceau } from '../../scripts/vocalisation';
+
+  const demo = document.querySelector<HTMLElement>('[data-demo]')!;
+  const zoneAnnonce = document.querySelector<HTMLElement>('[data-annonce]')!;
+  const zoneDefaut = document.querySelector<HTMLElement>('[data-defaut]')!;
+  const optVue = document.getElementById('opt-vue') as HTMLInputElement;
+  const optVoix = document.getElementById('opt-voix') as HTMLInputElement;
+
+  const versionActive = () => demo.querySelector<HTMLElement>('[data-version]:not([hidden])')!;
+
+  const afficher = (a: Annonce) => {
+    zoneAnnonce.textContent = a.texte || '(rien n\'est annoncé)';
+    zoneDefaut.hidden = !a.defaut;
+    zoneDefaut.textContent = a.defaut ? `Problème : ${a.defaut}` : '';
+    if (optVoix.checked && 'speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(a.texte);
+      u.lang = 'fr-FR';
+      u.rate = 1.05;
+      speechSynthesis.speak(u);
+    }
+  };
+
+  // Annonce au focus
+  demo.addEventListener('focusin', (e) => {
+    const el = e.target as Element;
+    if (el.matches('a[href], button, input, select, textarea')) afficher(annoncer(el));
+  });
+  demo.addEventListener('change', (e) => {
+    const el = e.target as Element;
+    if (el.matches('input, select')) afficher(annoncer(el));
+  });
+
+  // Lecture linéaire
+  let morceaux: Morceau[] = [];
+  let position = -1;
+  let curseur: Element | null = null;
+  const recalculer = () => { morceaux = lectureLineaire(versionActive()); position = -1; };
+  const deplacer = (pas: number) => {
+    if (!morceaux.length) recalculer();
+    position = Math.min(Math.max(position + pas, 0), morceaux.length - 1);
+    const m = morceaux[position];
+    curseur?.classList.remove('lecteur-curseur');
+    curseur = m.el;
+    curseur.classList.add('lecteur-curseur');
+    (curseur as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' });
+    afficher(m.annonce);
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-lineaire]').forEach((b) => {
+    b.addEventListener('click', () => deplacer(b.dataset.lineaire === 'suivant' ? 1 : -1));
+  });
+
+  // Version de la boutique
+  document.querySelectorAll<HTMLInputElement>('input[name="version"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      demo.querySelectorAll<HTMLElement>('[data-version]').forEach((v) => {
+        const actif = v.dataset.version === r.value;
+        v.hidden = !actif;
+        vueLecteur(v, actif && optVue.checked);
+      });
+      curseur?.classList.remove('lecteur-curseur');
+      recalculer();
+    });
+  });
+
+  optVue.addEventListener('change', () => {
+    demo.querySelectorAll<HTMLElement>('[data-version]').forEach((v) => vueLecteur(v, optVue.checked && !v.hidden));
+  });
+  optVoix.addEventListener('change', () => {
+    if (!optVoix.checked && 'speechSynthesis' in window) speechSynthesis.cancel();
+  });
+</script>
+
+<style>
+  :global(html) { scroll-padding-bottom: 10rem; }
+  :global(body) { padding-bottom: 9rem; }
+  .demo {
+    border: 3px solid var(--petrole);
+    border-radius: var(--rayon);
+    overflow: clip;
+    margin-bottom: var(--e-5);
+  }
+  .sous-titres {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-2) var(--e-4);
+    padding: var(--e-3) var(--e-4);
+    color: #fff;
+    background: #14171a;
+    border-top: 4px solid #b98bd6;
+  }
+  .sous-titres__texte { flex: 1 1 24rem; min-width: 0; }
+  .sous-titres__etiquette { margin: 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #d9c2ea; }
+  .sous-titres__annonce { margin: 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 700; max-width: none; }
+  .sous-titres__defaut { margin: var(--e-1) 0 0; color: #ffc9c2; font-weight: 700; max-width: none; }
+  .sous-titres__actions { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+  .bouton--clair { color: #14171a; background: #fff; border-color: #fff; }
+  .bouton--clair:hover { background: #e6e6e6; border-color: #e6e6e6; }
+</style>

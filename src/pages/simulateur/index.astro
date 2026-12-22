@@ -1,0 +1,212 @@
+---
+import Outil from '../../layouts/Outil.astro';
+import AcmeProduit from '../../components/acme/AcmeProduit.astro';
+import '../../styles/vue-lecteur.css';
+import '../../styles/simulations.css';
+
+const groupes = [
+  {
+    titre: 'Vision',
+    options: [
+      { id: 'flou', label: 'Basse vision (flou)', aide: 'Myopie forte, fatigue visuelle, écran mal réglé.' },
+      { id: 'cataracte', label: 'Cataracte', aide: 'Vision voilée, jaunie et peu contrastée. Fréquente avec l\'âge.' },
+      { id: 'tunnel', label: 'Vision tubulaire', aide: 'Glaucome avancé : seul le centre reste visible. Suit la souris et le focus.' },
+      { id: 'dmla', label: 'DMLA', aide: 'Une tache au centre du regard, là où l\'on veut lire. Suit la souris et le focus.' },
+      { id: 'cecite', label: 'Cécité (vue lecteur d\'écran)', aide: 'Les images sont remplacées par leur alternative textuelle, les décors disparaissent.' },
+    ],
+  },
+  {
+    titre: 'Cognition et attention',
+    options: [
+      { id: 'dyslexie', label: 'Dyslexie (simulation exagérée)', aide: 'Les lettres se mélangent et b, d, p, q s\'inversent. Le texte bouge.' },
+      { id: 'attention', label: 'Troubles de l\'attention', aide: 'Des distractions surgissent partout et des mots attirent l\'œil.' },
+      { id: 'anxiete', label: 'Surcharge anxieuse', aide: 'Compte à rebours, stock qui baisse, notifications en rafale.' },
+    ],
+  },
+  {
+    titre: 'Motricité',
+    options: [
+      { id: 'tremblements', label: 'Tremblements (Parkinson, tremblement essentiel)', aide: 'Le pointeur tremble : le clic part à côté. Le clavier, lui, fonctionne.' },
+    ],
+  },
+];
+---
+<Outil slug="simulateur" evitement={[{ href: '#reglages', label: 'Aller aux simulations' }, { href: '#boutique', label: 'Aller à la boutique' }]}>
+  <div class="encadre encadre--alerte">
+    <h2 class="encadre__titre">Avant de commencer</h2>
+    <p>
+      Ces simulations sont des <strong>approximations pédagogiques</strong>. Elles font ressentir un obstacle,
+      elles ne reproduisent pas ce que vivent les personnes handicapées, qui ont souvent développé leurs propres stratégies.
+      L'objectif n'est pas de « se mettre à la place de », mais de comprendre.
+    </p>
+    <p>
+      Certaines simulations contiennent des <strong>mouvements</strong> (texte qui bouge, éléments qui surgissent), sans aucun flash.
+      Si vous avez demandé à réduire les animations, elles restent figées.
+      Pour tout arrêter à tout moment : touche <kbd>Échap</kbd> ou bouton « Tout arrêter ».
+    </p>
+  </div>
+
+  <h2>La mission</h2>
+  <div class="encadre encadre--consigne mission">
+    <p class="mission__texte">Commandez le panier pour chien en coloris <strong>rouge brique</strong>, en taille <strong>L</strong>.</p>
+    <p class="mission__etat" data-mission aria-live="polite">Mission en cours.</p>
+    <button type="button" class="bouton bouton--secondaire" data-mission-reset>Recommencer la mission</button>
+  </div>
+
+  <h2 id="reglages" tabindex="-1">Les simulations</h2>
+  <div class="reglages">
+    <fieldset>
+      <legend>Daltonisme</legend>
+      <div class="choix-ligne">
+        {[
+          { v: '', l: 'Aucun' },
+          { v: 'protanopie', l: 'Protanopie (rouge)' },
+          { v: 'deuteranopie', l: 'Deutéranopie (vert)' },
+          { v: 'tritanopie', l: 'Tritanopie (bleu)' },
+          { v: 'achromatopsie', l: 'Achromatopsie (aucune couleur)' },
+        ].map((d, i) => (
+          <div class="choix">
+            <input type="radio" name="daltonisme" id={`dal-${d.v || 'aucun'}`} value={d.v} checked={i === 0} />
+            <label for={`dal-${d.v || 'aucun'}`}>{d.l}</label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+    {groupes.map((g) => (
+      <fieldset>
+        <legend>{g.titre}</legend>
+        {g.options.map((o) => (
+          <div class="choix">
+            <input type="checkbox" id={`sim-${o.id}`} data-sim={o.id} aria-describedby={`sim-${o.id}-aide`} />
+            <label for={`sim-${o.id}`}>
+              {o.label}
+              <span class="aide" id={`sim-${o.id}-aide`}>{o.aide}</span>
+            </label>
+          </div>
+        ))}
+      </fieldset>
+    ))}
+  </div>
+
+  <h2 id="boutique" tabindex="-1">La boutique</h2>
+  <div class="demo" data-demo>
+    <AcmeProduit id="acme-s" defauts />
+  </div>
+
+  <h2>Pour aller plus loin</h2>
+  <ul>
+    <li>Combinez plusieurs simulations : beaucoup de personnes cumulent plusieurs handicaps, et l'âge en ajoute.</li>
+    <li>Faites la mission au clavier avec les tremblements activés : le clavier contourne l'obstacle. C'est tout l'intérêt d'un site utilisable au clavier.</li>
+    <li>Avec le daltonisme : les pastilles de coloris n'ont pas de nom visible. Rouge et vert deviennent identiques en protanopie et en deutéranopie.</li>
+    <li>Avec la cécité : la bannière promo dit seulement « Bannière promo ». Le code CHIEN30 a disparu.</li>
+  </ul>
+
+  <div class="barre-sim zone-sombre" data-barre hidden>
+    <p data-barre-texte aria-live="polite">Aucune simulation active.</p>
+    <button type="button" class="bouton bouton--clair" data-tout-arreter>Tout arrêter (Échap)</button>
+  </div>
+</Outil>
+
+<script>
+  import { Simulateur, type Daltonisme, type NomSimulation } from '../../scripts/simulations';
+
+  const demo = document.querySelector<HTMLElement>('[data-demo]')!;
+  const barre = document.querySelector<HTMLElement>('[data-barre]')!;
+  const barreTexte = document.querySelector<HTMLElement>('[data-barre-texte]')!;
+  const cases = Array.from(document.querySelectorAll<HTMLInputElement>('[data-sim]'));
+  const radios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="daltonisme"]'));
+
+  const majBarre = () => {
+    const n = sim.nombre;
+    barre.hidden = n === 0;
+    barreTexte.textContent = n ? `${n} simulation${n > 1 ? 's' : ''} active${n > 1 ? 's' : ''}.` : 'Aucune simulation active.';
+  };
+  const sim = new Simulateur(demo, majBarre);
+
+  cases.forEach((c) => c.addEventListener('change', () => {
+    const nom = c.dataset.sim as Exclude<NomSimulation, 'daltonisme'>;
+    if (c.checked) sim.activer(nom); else sim.desactiver(nom);
+  }));
+  radios.forEach((r) => r.addEventListener('change', () => {
+    if (r.checked) sim.definirDaltonisme((r.value || null) as Daltonisme | null);
+  }));
+
+  const toutArreter = () => {
+    sim.toutArreter();
+    cases.forEach((c) => { c.checked = false; });
+    radios[0].checked = true;
+    barreTexte.textContent = 'Toutes les simulations sont arrêtées.';
+  };
+  document.querySelector('[data-tout-arreter]')!.addEventListener('click', () => {
+    toutArreter();
+    document.getElementById('reglages')?.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sim.nombre > 0) toutArreter();
+  });
+
+  // Mission : rouge brique, taille L
+  const etat = document.querySelector<HTMLElement>('[data-mission]')!;
+  let debut = performance.now();
+  demo.addEventListener('acme-ajout', (e) => {
+    const d = (e as CustomEvent).detail;
+    const secondes = Math.round((performance.now() - debut) / 1000);
+    if (d.coloris === 'rouge' && d.taille === 2) {
+      etat.textContent = `Mission réussie en ${secondes} secondes.`;
+      etat.classList.add('mission__etat--ok');
+    } else {
+      const erreurs = [];
+      if (d.coloris !== 'rouge') erreurs.push('le coloris');
+      if (d.taille !== 2) erreurs.push('la taille');
+      etat.textContent = `Raté : vérifiez ${erreurs.join(' et ')}. Le panier contient un article par erreur.`;
+      etat.classList.remove('mission__etat--ok');
+    }
+  });
+  document.querySelector('[data-mission-reset]')!.addEventListener('click', () => {
+    debut = performance.now();
+    etat.textContent = 'Mission en cours.';
+    etat.classList.remove('mission__etat--ok');
+    const compteur = demo.querySelector('[data-acme-compteur]');
+    if (compteur) compteur.textContent = '0';
+  });
+</script>
+
+<style>
+  :global(html) { scroll-padding-bottom: 6rem; }
+  .encadre__titre { margin-top: 0; font-size: 1.25rem; }
+  .mission__texte { font-size: 1.25rem; }
+  .mission__etat { font-weight: 700; }
+  .mission__etat--ok { color: var(--vert-ok); }
+  .reglages {
+    display: grid;
+    gap: 0 var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .choix-ligne { display: grid; gap: 0 var(--e-3); }
+  .demo {
+    border: 3px solid var(--petrole);
+    border-radius: var(--rayon);
+    overflow: clip;
+    margin-bottom: var(--e-5);
+  }
+  .barre-sim {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-2) var(--e-4);
+    padding: var(--e-2) var(--e-4);
+    color: #fff;
+    background: var(--petrole);
+    border-top: 4px solid var(--rouge);
+  }
+  .barre-sim[hidden] { display: none; }
+  .barre-sim p { margin: 0; font-weight: 700; }
+  .bouton--clair { color: var(--petrole); background: #fff; border-color: #fff; }
+  .bouton--clair:hover { background: var(--gris-clair); }
+</style>

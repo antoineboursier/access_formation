@@ -7,7 +7,7 @@ Référence « p.X » = page du support « Concevoir des interfaces web accessib
 
 ## Idées de l'utilisateur
 
-### 1. Interactivité en direct avec les participant·es (plugin Google Slides ou plateforme) - `idée`
+### 1. Interactivité en direct avec les participant·es (plugin Google Slides ou plateforme) - `retenue`
 
 Pouvoir faire jouer les participant·es en direct pendant la formation : votes, quiz, réponses libres, résultats affichés au formateur.
 
@@ -17,6 +17,8 @@ Deux pistes, à trancher plus tard :
 - **Directement sur la plateforme** : une « salle » ouverte par le formateur (code ou QR code affiché à l'écran), les participant·es rejoignent depuis leur téléphone. Temps réel possible via Supabase Realtime ou équivalent. Avantage : on maîtrise totalement l'accessibilité de l'interface de vote, ce qui n'est pas garanti dans Slides.
 
 Premier usage évident : le quiz préparatoire (p.28 à 40) et le quiz de fin de session (p.255).
+
+**Mise à jour du 22/12/2026 : idée précisée et retenue.** Sessions en direct type Kahoot avec Supabase : inscription des participant·es, lancement des jeux par le formateur chez tout le monde, quiz en direct, traçabilité des résultats, quiz de fin intégré (remplace Microsoft Forms), envoi automatique des résultats à la clôture, effacement des e-mails au bout d'un mois. Fiche complète : [sessions-live.md](sessions-live.md).
 
 ### 2. Jeu de focus clavier (inspiré du principe de Hocus Focus) - `retenue`, analyse faite
 
@@ -125,3 +127,29 @@ Classées selon le plan de la formation. Chaque idée vise une page TP (terracot
 | Quiz de fin de session | p.255 : 20-25 min, score, corrigé détaillé, export des résultats pour le formateur |
 | Kit d'annotation Figma | p.109-111, p.254 : composants d'annotation accessibilité à télécharger pour l'exercice d'annotation |
 | Fiche « boîte à outils d'audit » | p.259 : liste des extensions avec liens et profil (dev, PO, design, contrib) |
+
+---
+
+## Chantiers à étudier
+
+### 5. Digitaliser la formation elle-même - `audit à faire`
+
+Demande de l'utilisateur (22/12/2026), évoquée aussi avec Mathieu : transformer les supports en site, plus facile à mettre à jour, et relié directement aux outils.
+
+Contrainte forte : **garder le rythme de la formation**. À chaque appui sur une flèche, un nouvel élément apparaît, et le formateur parle au fil de ces apparitions. Ce rythme n'est pas visible dans les PDF.
+
+Pistes à auditer :
+
+- L'API Google Slides donne le contenu et la mise en page, mais **pas les animations** ni l'ordre d'apparition.
+- Un **export .pptx** depuis Google Slides contient la chronologie des animations (balise `p:timing` du XML) : un script peut en déduire les « étapes » de chaque diapositive.
+- Côté site, une diapositive = une page avec des étapes : la flèche droite révèle l'élément suivant (comme reveal.js « fragments »), avec un mode présentateur (notes, minuteur) et un mode lecture pour les participant·es.
+- Accessibilité : chaque étape annoncée, navigation au clavier, contenu complet disponible d'un coup en mode lecture, respect de `prefers-reduced-motion`.
+- Bénéfices : mises à jour en Markdown, liens directs vers les outils, versions sensibilisation et UX/UI générées à partir des mêmes contenus.
+
+Livrable attendu : un audit (ce qui se digitalise facilement, ce qui coûte cher, outils possibles, estimation).
+
+Compléments de l'utilisateur pour cet audit :
+
+- **Thème graphique interchangeable** : séparer complètement le contenu du design, pour pouvoir changer de charte selon le contexte de diffusion. Les jetons de couleur et de typographie sont déjà isolés dans `src/styles/global.css` : c'est la base d'un système de thèmes.
+- **Variantes par formateur** : chaque formateur (Antoine, Mathieu) a sa version de certaines diapositives (éléments ajoutés, cachés ou affichés), comme dans Google Slides, sans dupliquer toute la formation.
+- **Développement à plusieurs** : Mathieu doit pouvoir contribuer sur le dépôt GitHub (l'inviter comme collaborateur).

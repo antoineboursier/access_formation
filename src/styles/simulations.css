@@ -1,0 +1,110 @@
+/* Styles des simulations de handicap (src/scripts/simulations.ts) */
+.sim-cible { position: relative; isolation: isolate; }
+.sim-calque {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Vision tubulaire (glaucome avancé) : seul le centre reste visible */
+.sim-tunnel > .sim-calque {
+  background: radial-gradient(circle at var(--sim-x, 50%) var(--sim-y, 30%), transparent 0 80px, rgb(8 8 8 / 0.97) 170px);
+}
+/* DMLA : une tache floue et sombre au centre du regard */
+.sim-dmla > .sim-calque {
+  background: radial-gradient(circle at var(--sim-x, 50%) var(--sim-y, 30%), rgb(60 55 50 / 0.95) 0 55px, rgb(60 55 50 / 0.6) 95px, transparent 150px);
+  backdrop-filter: none;
+}
+.sim-tunnel.sim-dmla > .sim-calque {
+  background:
+    radial-gradient(circle at var(--sim-x, 50%) var(--sim-y, 30%), rgb(60 55 50 / 0.95) 0 40px, transparent 80px),
+    radial-gradient(circle at var(--sim-x, 50%) var(--sim-y, 30%), transparent 0 80px, rgb(8 8 8 / 0.97) 170px);
+}
+
+/* Troubles de l'attention */
+.sim-distraction {
+  position: absolute;
+  padding: 0.5rem 0.9rem;
+  font: 700 1.05rem/1.3 'Segoe UI', sans-serif;
+  color: #1b2a49;
+  background: #fff6c2;
+  border: 2px solid #1b2a49;
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+  transform: rotate(var(--rot, 0deg));
+  white-space: nowrap;
+}
+.sim-distraction--bouge { animation: sim-flotte 2.4s ease-in-out infinite alternate; }
+@keyframes sim-flotte {
+  from { transform: rotate(var(--rot, 0deg)) translate(0, 0); }
+  to { transform: rotate(calc(var(--rot, 0deg) * -1)) translate(30px, -18px); }
+}
+.sim-attire { animation: sim-attire 0.8s ease-in-out 2; background: #ffe066 !important; }
+@keyframes sim-attire {
+  50% { transform: scale(1.04); }
+}
+
+/* Surcharge anxieuse */
+.sim-anxiete {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  font: 700 1rem/1.3 'Segoe UI', sans-serif;
+  color: #fff;
+  background: #b3262d;
+}
+.sim-anxiete__minuteur strong { font-family: Consolas, monospace; font-size: 1.2rem; }
+.sim-anxiete__stock { padding: 0.15rem 0.6rem; color: #b3262d; background: #fff; border-radius: 0.3rem; }
+.sim-anxiete__toasts {
+  position: absolute;
+  right: 1rem;
+  top: calc(100% + 0.75rem);
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, 80%);
+}
+.sim-toast {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  color: #1b2a49;
+  background: #fff;
+  border-left: 6px solid #2e7d32;
+  border-radius: 0.4rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+.sim-anxiete-actif::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px 30px rgb(120 0 0 / 0.35);
+  animation: sim-oppression 2.5s ease-in-out infinite;
+}
+@keyframes sim-oppression {
+  50% { box-shadow: inset 0 0 160px 50px rgb(120 0 0 / 0.5); }
+}
+
+/* Tremblements : le vrai pointeur est remplacé par un pointeur instable */
+.sim-tremble, .sim-tremble * { cursor: none !important; }
+.sim-curseur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 22px solid #000;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+  transform-origin: top center;
+  margin: -2px 0 0 -9px;
+  rotate: -25deg;
+}

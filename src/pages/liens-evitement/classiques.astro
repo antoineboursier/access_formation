@@ -1,0 +1,11 @@
+---
+import AcmePage from '../../layouts/AcmePage.astro';
+---
+<AcmePage
+  titre="Panier douillet pour chien"
+  evitement="classiques"
+  version="Version 2 sur 3 : liens d'évitement classiques. Rechargez la page et appuyez une fois sur Tab."
+  precedent={{ href: '/liens-evitement/sans/', label: 'Version 1 : sans lien' }}
+  suivant={{ href: '/liens-evitement/personnalises/', label: 'Version 3 : liens personnalisés' }}
+  retour={{ href: '/liens-evitement/', label: 'Retour à l\'exercice' }}
+/>
