@@ -9,6 +9,8 @@ Règles à appliquer à chaque développement. Toute nouvelle règle donnée par
 - Écriture inclusive au point médian, comme dans les supports (participant·es, utilisateur·rices). Elle est contestée pour la lecture vocale : à rediscuter avec l'utilisateur.
 - Phrases courtes, une idée par phrase, inspiré du FALC (p.194). Pas de métaphores dans les consignes.
 - Liens et boutons explicites hors contexte : jamais « Cliquez ici », « En savoir plus » seul, « OK » (p.78, p.223).
+- Fin de formation : on délivre un **certificat de présence**, jamais un diplôme ni une certification. Ne jamais écrire « certifié », « diplômé », « réussite » ou « validation » à son sujet.
+- Floquage : un document ou un mail produit pour un organisme ne mentionne jamais un autre organisme. Aucun nom d'organisme client dans le dépôt tant qu'il est public.
 
 ## 2. Priorité absolue : le clavier
 
