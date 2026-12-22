@@ -1,0 +1,24 @@
+---
+/** Une case du jeu de focus. */
+import { objets, type Tuile } from '../../data/focus';
+interface Props { t: Tuile; id: string }
+const { t, id } = Astro.props;
+const o = objets[t.objet];
+---
+<button
+  type="button"
+  id={id}
+  class:list={['tuile', `tuile--${t.type}`]}
+  data-type={t.type}
+  tabindex={t.tabindex}
+  style={t.ordre !== undefined ? `order:${t.ordre}` : undefined}
+  autofocus={t.type === 'depart'}
+  aria-describedby={t.type === 'depart' ? 'histoire' : undefined}
+>
+  {t.objet === 'menu'
+    ? <svg class="tuile__image" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 8h22M5 16h22M5 24h22" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" /></svg>
+    : <img class="tuile__image" src={`/focus/${t.objet}.svg`} alt="" width="32" height="32" />}
+  <span class="sr-only">{o.nom}</span>
+  {t.type === 'depart' && <span class="badge">Départ</span>}
+  {t.type === 'arrivee' && <span class="badge badge--arrivee">Arrivée</span>}
+</button>

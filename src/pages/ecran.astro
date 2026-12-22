@@ -1,0 +1,70 @@
+---
+/** Écran projeté en salle : code et QR code, puis l'activité en cours et les réponses. */
+import '../styles/global.css';
+import '../styles/session.css';
+import Amorce from '../components/Amorce.astro';
+import Logo from '../components/Logo.astro';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Écran de la salle - Access Formation</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Amorce />
+  </head>
+  <body class="ecran zone-sombre">
+    <header class="ecran__tete">
+      <Logo sombre hauteur={44} />
+      <span data-formation></span>
+      <a href="/session/">Quitter l'écran</a>
+    </header>
+    <div class="guidage" aria-hidden="true"></div>
+    <main class="ecran__scene" data-scene aria-live="polite"></main>
+    <footer class="ecran__pied" data-pied></footer>
+  </body>
+</html>
+<script>
+  import QRCode from 'qrcode';
+  import { ecouter } from '../session/magasin';
+  import { $, el, resultatsQuestion } from '../session/dom';
+  import { question } from '../data/quiz';
+  import { jeux } from '../data/jeux';
+
+  let code = '';
+  let qr = '';
+  ecouter(async (s) => {
+    const scene = $('[data-scene]');
+    const pied = $('[data-pied]');
+    $('[data-formation]').textContent = s?.formation ?? '';
+    if (!s) { scene.replaceChildren(el('h1', {}, 'Aucune session ouverte'), el('p', {}, 'Ouvrez une session depuis la page Animer une formation.')); pied.replaceChildren(); return; }
+    if (code !== s.code) { qr = await QRCode.toString(`${location.origin}/rejoindre/?code=${s.code}`, { type: 'svg', margin: 1 }); code = s.code; }
+    const n = s.participants.length;
+    pied.replaceChildren(el('span', {}, `${location.host}/rejoindre`), el('strong', {}, s.code), el('span', {}, `${n} personne${n > 1 ? 's' : ''}`));
+    const a = s.activite;
+    pied.hidden = !a;
+    if (s.close) { scene.replaceChildren(el('h1', {}, 'Merci à tout le monde !'), el('p', {}, 'Vos résultats et vos corrections sont sur votre écran.')); return; }
+    if (!a) {
+      const image = el('div', { class: 'qr', role: 'img', 'aria-label': 'QR code vers la page d\'inscription' });
+      image.innerHTML = qr;
+      scene.replaceChildren(el('div', { class: 'ecran__accueil' }, image, el('div', {},
+        el('h1', {}, 'Rejoignez la formation'), el('p', {}, `${location.host}/rejoindre`), el('p', { class: 'code-geant' }, s.code),
+        // Prénoms seuls : pas de nom de famille à l'écran de la salle
+        el('ul', { class: 'mots', role: 'list' }, ...s.participants.map((p) => el('li', {}, p.prenom))))));
+      return;
+    }
+    const faits = (a.type === 'question' ? s.reponses : s.resultats).filter((r) => r.activite === a.id).length;
+    const compte = el('p', { class: 'direct__compte' }, `${faits} sur ${n} ${a.type === 'jeu' ? 'ont terminé' : 'ont répondu'}`);
+    if (a.type === 'question') {
+      const q = question(a.ref)!;
+      // Avant la révélation : les choix seuls, pour ne pas influencer les réponses
+      scene.replaceChildren(el('h1', {}, q.enonce), q.contexte ? el('p', {}, q.contexte) : '',
+        a.revelee || !q.choix ? resultatsQuestion(s, a, !!a.revelee) : el('ol', { class: 'ecran__choix', type: 'A' }, ...q.choix.map((c) => el('li', {}, c))),
+        a.revelee ? el('p', { class: 'ecran__explication' }, q.explication) : compte);
+    } else {
+      const jeu = jeux.find((j) => j.slug === a.ref);
+      scene.replaceChildren(el('h1', {}, a.titre), el('p', {}, jeu ? `À vous de jouer, sur votre écran. ${jeu.duree}.` : 'Dix questions, sur votre écran. Prenez votre temps.'), compte);
+    }
+  });
+</script>

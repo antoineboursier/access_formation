@@ -1,0 +1,125 @@
+---
+/** Espace d'animation : toute la formation sur une page, de la préparation au kit de fin. */
+import '../styles/session.css';
+import Base from '../layouts/Base.astro';
+import { deroule } from '../data/deroule';
+import { jeux } from '../data/jeux';
+import { questionsDirect, quizFinal } from '../data/quiz';
+---
+<Base title="Animer une formation" evitement={[{ href: '#en-direct', label: 'Aller à l\'activité en cours' }]}>
+  <div class="conteneur seance">
+    <div class="seance__cote">
+      <nav aria-label="Étapes de la formation">
+        <ol class="etapes">
+          {deroule.map((e) => <li><a href={`#${e.ancre}`}>{e.titre}</a></li>)}
+        </ol>
+      </nav>
+      <div data-code-cote></div>
+    </div>
+
+    <div class="seance__fil">
+      <h1>Animer une formation</h1>
+      <p class="chapeau" data-etat role="status"></p>
+      <p class="encadre">
+        <strong>Version locale.</strong> Tout reste dans ce navigateur. Ouvrez la page
+        <a href="/rejoindre/">Rejoindre</a> dans d'autres onglets pour jouer les participant·es : chaque onglet est une personne.
+      </p>
+
+      <section id="preparer" class="moment" aria-labelledby="t-preparer">
+        <h2 id="t-preparer">Préparer</h2>
+        <form data-creer novalidate>
+          <div class="champs">
+            <p class="champ champ--large"><label for="f-formation">Formation</label>
+              <input type="text" id="f-formation" list="l-formations" value="Concevoir des interfaces web accessibles" required /></p>
+            <datalist id="l-formations"><option value="Concevoir des interfaces web accessibles"></option><option value="Sensibilisation à l'accessibilité numérique"></option></datalist>
+            <p class="champ"><label for="f-formateur">Formateur</label>
+              <input type="text" id="f-formateur" list="l-formateurs" value="Antoine" required /></p>
+            <datalist id="l-formateurs"><option value="Antoine"></option><option value="Mathieu"></option></datalist>
+            <p class="champ"><label for="f-date">Date</label><input type="date" id="f-date" required /></p>
+            <p class="champ"><label for="f-duree">Durée</label><input type="text" id="f-duree" value="1,5 jour" required /></p>
+          </div>
+          <fieldset>
+            <legend>Marque affichée partout : écrans, mails, PDF, Excel</legend>
+            <div class="choix"><input type="radio" name="marque" id="m-urbilog" value="urbilog" checked /><label for="m-urbilog">Urbilog</label></div>
+            <div class="choix"><input type="radio" name="marque" id="m-neutre" value="neutre" /><label for="m-neutre">Neutre, sans organisme</label></div>
+            <div class="choix"><input type="radio" name="marque" id="m-perso" value="perso" /><label for="m-perso">Un autre organisme</label></div>
+            <div class="champs" data-marque-perso hidden>
+              <p class="champ"><label for="mp-nom">Nom de l'organisme</label><input type="text" id="mp-nom" /></p>
+              <p class="champ"><label for="mp-signature">Signature des mails</label><input type="text" id="mp-signature" /></p>
+              <p class="champ"><label for="mp-principale">Couleur principale</label><input type="color" id="mp-principale" value="#3b2a63" /></p>
+              <p class="champ"><label for="mp-accent">Couleur d'accent</label><input type="color" id="mp-accent" value="#d9480f" /></p>
+              <p class="champ champ--large"><label for="mp-logo">Logo (SVG ou PNG, 300 Ko maximum)</label><input type="file" id="mp-logo" accept="image/svg+xml,image/png" /></p>
+              <p class="champ champ--large" data-contraste-marque role="status"></p>
+            </div>
+          </fieldset>
+          <p class="erreur" data-erreur-creer role="alert"></p>
+          <p class="actions">
+            <button class="bouton">Ouvrir la session</button>
+            <button type="button" class="bouton bouton--secondaire" data-demo>Remplir avec une démonstration</button>
+          </p>
+        </form>
+        <div data-fiche hidden></div>
+      </section>
+
+      <section id="accueillir" class="moment" aria-labelledby="t-accueillir">
+        <h2 id="t-accueillir">Accueillir</h2>
+        <div data-accueil></div>
+      </section>
+
+      <section id="animer" class="moment" aria-labelledby="t-animer">
+        <h2 id="t-animer">Animer</h2>
+        <div id="en-direct" tabindex="-1" class="direct zone-sombre" data-direct></div>
+        <h3>Diapositives</h3>
+        <p>Votre support, avec les variantes du formateur et la marque de la session.</p>
+        <p><a class="bouton bouton--secondaire" href="/diaporama/demo/" target="_blank">Ouvrir le diaporama (nouvel onglet)</a></p>
+        <h3>Jeux et démonstrations</h3>
+        <ul class="lanceurs" role="list">
+          {jeux.map((j) => (
+            <li>
+              <span><strong>{j.titre}</strong> <span class="texte-doux">{j.duree}{j.sur ? ', score suivi' : ''}</span></span>
+              <a href={j.url} target="_blank" aria-label={`Voir ${j.titre} (nouvel onglet)`}>Voir</a>
+              <button class="bouton bouton--secondaire" data-lancer="jeu" data-ref={j.slug} data-titre={j.titre} data-cle={`l-${j.slug}`}>Lancer<span class="sr-only"> {j.titre}</span></button>
+            </li>
+          ))}
+        </ul>
+        <h3>Questions en direct</h3>
+        <ul class="lanceurs" role="list">
+          {questionsDirect.map((q) => (
+            <li>
+              <span><strong>{q.enonce}</strong> <span class="texte-doux">{q.choix ? '4 choix' : 'réponse libre'}</span></span>
+              <button class="bouton bouton--secondaire" data-lancer="question" data-ref={q.id} data-titre={q.enonce}>Lancer<span class="sr-only"> la question : {q.enonce}</span></button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="quiz" class="moment" aria-labelledby="t-quiz">
+        <h2 id="t-quiz">Évaluer</h2>
+        <p>{quizFinal.length} questions, envoyées à tout le monde en même temps. Les corrections arrivent à la clôture.</p>
+        <p class="actions">
+          <button class="bouton" data-lancer="quiz" data-ref="quiz-final" data-titre="Quiz de fin">Envoyer le quiz de fin</button>
+        </p>
+        <details>
+          <summary>Relire les questions et les réponses</summary>
+          <ol>{quizFinal.map((q) => <li><strong>{q.enonce}</strong><br />{q.choix![q.bonne!]}. {q.explication}</li>)}</ol>
+        </details>
+        <div data-resultats></div>
+      </section>
+
+      <section id="clore" class="moment" aria-labelledby="t-clore">
+        <h2 id="t-clore">Clore</h2>
+        <div data-cloture></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="apercu" aria-labelledby="t-apercu" data-apercu>
+    <div class="apercu__tete">
+      <h2 id="t-apercu">Aperçu du mail</h2>
+      <button class="bouton bouton--secondaire" data-fermer>Fermer</button>
+    </div>
+    <p data-apercu-objet></p>
+    <iframe title="Contenu du mail" sandbox="" data-apercu-cadre></iframe>
+  </dialog>
+</Base>
+<script src="../scripts/session.ts"></script>

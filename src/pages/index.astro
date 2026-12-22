@@ -1,73 +1,106 @@
 ---
 import Base from '../layouts/Base.astro';
-import CarteOutil from '../components/CarteOutil.astro';
-import { outils, chapitres, ordreChapitres } from '../data/outils';
+import Arches from '../components/Arches.astro';
+import ListeOutils from '../components/ListeOutils.astro';
+import { deroule } from '../data/deroule';
 ---
 <Base title="Accueil">
   <section class="accueil zone-sombre" aria-labelledby="titre-accueil">
     <div class="conteneur accueil__inner">
-      <div>
-        <h1 id="titre-accueil">Les outils de la formation accessibilité</h1>
+      <div class="accueil__texte">
+        <h1 id="titre-accueil">L'accessibilité, ça se vit au clavier.</h1>
         <p class="accueil__intro">
-          Des jeux, des simulations et des démonstrations à faire tester en direct
-          pendant les formations en accessibilité numérique.
+          La boîte à outils des formations en accessibilité numérique : jeux, simulations,
+          diapositives et quiz, dans une seule session en direct.
         </p>
-        <p>
-          Chaque outil a une adresse courte, facile à donner à l'oral ou à afficher à l'écran.
-        </p>
+        <div class="accueil__portes">
+          <form class="porte" action="/rejoindre/" method="get">
+            <label for="code-accueil">Vous participez ? Entrez le code affiché en salle</label>
+            <div class="porte__ligne">
+              <input type="text" id="code-accueil" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" size="8" />
+              <button class="bouton bouton--signal">Rejoindre</button>
+            </div>
+          </form>
+          <p class="porte porte--animer">
+            <span>Vous animez ?</span>
+            <a class="bouton bouton--clair" href="/session/">Démarrer une formation</a>
+          </p>
+        </div>
       </div>
-      <svg class="accueil__deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <path d="M150 0v100a50 50 0 0 1-100 0V0" fill="none" stroke="#77aeb9" stroke-width="34" />
-        <circle cx="70" cy="70" r="34" fill="#de171f" />
-      </svg>
+      <div class="accueil__deco"><Arches /></div>
     </div>
   </section>
+  <div class="guidage" aria-hidden="true"></div>
 
   <div class="conteneur">
-    {ordreChapitres.map((ch) => {
-      const liste = outils.filter((o) => o.chapitre === ch);
-      if (!liste.length) return null;
-      return (
-        <section aria-labelledby={`ch-${ch}`}>
-          <h2 id={`ch-${ch}`}>{chapitres[ch].titre}</h2>
-          <p class="texte-doux">{chapitres[ch].description}</p>
-          <ul class="grille" role="list">
-            {liste.map((o) => <li><CarteOutil outil={o} /></li>)}
-          </ul>
-        </section>
-      );
-    })}
+    <section aria-labelledby="titre-deroule">
+      <h2 id="titre-deroule">Une formation, de l'accueil au kit de fin</h2>
+      <ol class="sentier">
+        {deroule.map((e) => (
+          <li>
+            <h3><a href={`/session/#${e.ancre}`}>{e.titre}</a></h3>
+            <p>{e.texte}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="accueil__demo">
+        <a class="bouton" href="/session/?demo">Voir une session de démonstration remplie</a>
+        <span>Huit personnes fictives, des résultats, des mails et des certificats. Rien n'est envoyé.</span>
+      </p>
+    </section>
+
+    <section aria-labelledby="titre-outils">
+      <h2 id="titre-outils">Les outils, sans session</h2>
+      <ListeOutils />
+    </section>
+
+    <section class="diapos" aria-labelledby="titre-diapos">
+      <h2 id="titre-diapos">Les diapositives, version web</h2>
+      <p>Le rythme de vos présentations, clic par clic, avec les notes, la vidéo, les variantes par formateur et l'export PDF.</p>
+      <p><a class="bouton bouton--secondaire" href="/diaporama/demo/">Ouvrir le diaporama de démonstration</a></p>
+    </section>
   </div>
 </Base>
 
 <style>
-  .accueil {
-    background: var(--petrole);
-    color: var(--blanc);
-    overflow: hidden;
+  .accueil { position: relative; overflow: hidden; color: #fff; background: var(--petrole); }
+  .accueil__inner { display: grid; gap: var(--e-5); align-items: center; padding-block: var(--e-5) var(--e-6); }
+  .accueil h1 { font-size: clamp(2.75rem, 1.4rem + 5.4vw, 5.75rem); line-height: 1; letter-spacing: -0.03em; margin: 0 0 var(--e-4); }
+  .accueil__intro { font-size: 1.375rem; max-width: 46ch; }
+  .accueil__deco { display: none; }
+  .accueil__portes { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e-4) var(--e-5); margin-top: var(--e-5); }
+  .porte { margin: 0; }
+  .porte label, .porte > span { display: block; margin-bottom: var(--e-2); font-weight: 700; }
+  .porte__ligne { display: flex; gap: var(--e-2); }
+  .porte input { font-size: 1.375rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; min-height: 3.25rem; color: #00252d; background: #fff; border-color: #fff; }
+  .porte .bouton { min-height: 3.25rem; }
+  .bouton--clair { color: #fff; background: transparent; border-color: #fff; }
+  .bouton--clair:hover { color: #00252d; background: #fff; border-color: #fff; }
+  /* Sans la forme tirée du logo Urbilog, les autres marques gardent le sol podotactile */
+  :global(:root[data-marque]) .accueil { background: linear-gradient(90deg, var(--petrole) 58%, transparent 78%), var(--tex-plots) 0 0 / 1.75rem 1.75rem var(--petrole); }
+  @media (min-width: 62rem) {
+    .accueil__inner { grid-template-columns: 1fr 25rem; min-height: 38rem; }
+    .accueil__deco { display: block; margin-block: -7rem -9rem; transform: scale(1.12); }
   }
-  .accueil__inner {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--e-4);
-    align-items: center;
-    padding-block: var(--e-5);
+
+  /* Le sentier : une bande de guidage relie les étapes, un plot marque chacune */
+  .sentier { position: relative; list-style: none; margin: 0 0 var(--e-5); padding: 0; display: grid; gap: var(--e-4); }
+  .sentier li { position: relative; padding-left: 4.25rem; }
+  .sentier li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 3rem; height: 3rem;
+    border-radius: 0.5rem;
+    background: radial-gradient(circle, #6b4a00 0 26%, transparent 30%) 0 0 / 1rem 1rem var(--jaune);
   }
-  @media (min-width: 48rem) {
-    .accueil__inner { grid-template-columns: 1fr 12rem; }
+  .sentier li:not(:last-child)::after { content: ''; position: absolute; left: 1.1rem; top: 3.4rem; bottom: -1.1rem; width: 0.8rem; background: linear-gradient(90deg, var(--jaune) 0 35%, transparent 35% 65%, var(--jaune) 65%); }
+  .sentier h3 { margin: 0 0 var(--e-1); font-size: 1.5rem; }
+  .sentier p { margin: 0; }
+  @media (min-width: 62rem) {
+    .sentier { grid-template-columns: repeat(5, 1fr); gap: var(--e-4); }
+    .sentier li { padding: 4.25rem 0 0; }
+    .sentier li:not(:last-child)::after { left: 3.4rem; right: -1.1rem; top: 1.1rem; bottom: auto; width: auto; height: 0.8rem; background: linear-gradient(var(--jaune) 0 35%, transparent 35% 65%, var(--jaune) 65%); }
   }
-  .accueil__intro { font-size: 1.375rem; }
-  .accueil__deco { width: 12rem; display: none; }
-  @media (min-width: 48rem) {
-    .accueil__deco { display: block; }
-  }
-  .grille {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: var(--e-4);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  }
-  .grille > li { display: flex; }
-  .grille > li > :global(*) { flex: 1; }
+  .accueil__demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); max-width: none; }
 </style>

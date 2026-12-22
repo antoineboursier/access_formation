@@ -1,10 +1,13 @@
 ---
 /**
- * Gabarit du jeu de focus : ambiance sombre, en-tête minimal.
+ * Gabarit du jeu de focus : même charte que le site, en-tête minimal.
  * Peu d'éléments focalisables hors de la grille, pour que les détours
  * (Maj + Tab) restent jouables.
  */
 import '../styles/global.css';
+import Amorce from '../components/Amorce.astro';
+import BandeauSession from '../components/BandeauSession.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title: string;
@@ -20,36 +23,36 @@ const { title, description = 'Jeu de focus clavier : atteindre la machine à caf
     <title>{title} - Jeu de focus - Access Formation</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Amorce />
     <script is:inline>
       try {
-        var p = JSON.parse(localStorage.getItem('af-affichage') || '{}');
-        for (var k in p) document.documentElement.dataset[k] = p[k];
         if (sessionStorage.getItem('af-focus-demo') === '1') document.documentElement.classList.add('demo-focus');
         if (sessionStorage.getItem('af-focus-chrono') === 'masque') document.documentElement.classList.add('chrono-masque');
+        if (sessionStorage.getItem('af-focus-lecteur') === '1') document.documentElement.classList.add('raccourci-lecteur');
       } catch (e) {}
     </script>
   </head>
-  <body class="zone-sombre">
-    <header class="jeu-entete">
-      <a href="/">Access Formation</a>
+  <body>
+    <header class="jeu-entete zone-sombre">
+      <a href="/"><Logo sombre hauteur={28} /><span>Access Formation</span></a>
       <span class="jeu-entete__nom" aria-hidden="true">Jeu de focus</span>
       <a href="/focus/">Quitter le jeu</a>
     </header>
+    <div class="guidage" aria-hidden="true"></div>
+    <BandeauSession />
     <main id="contenu" class="jeu-main">
       <slot />
     </main>
     <footer class="jeu-pied">
-      <p>Principe inspiré d'<span lang="en">Hocus :focus</span>, de Rémi Parmentier. Thème et niveaux originaux.</p>
+      <p>Principe inspiré d'<span lang="en">Hocus :focus</span>, de Rémi Parmentier. Thème et niveaux originaux. Pictos : <span lang="en">Fluent Emoji</span>, Microsoft, licence MIT.</p>
     </footer>
   </body>
 </html>
 
 <style is:global>
-  .jeu-page body {
-    background: #0c1f24;
-    color: #f2f6f7;
-  }
-  .jeu-page a { color: #ffffff; }
+  .jeu-page { --jeu-anneau: var(--terracotta); }
+  .jeu-page[data-ambiance='nuit'] { --jeu-anneau: var(--jaune); }
+  .jeu-page body { background: var(--tex-plots) 0 0 / 1.75rem 1.75rem var(--fond); --relief: color-mix(in srgb, currentColor 8%, transparent); }
   .jeu-entete {
     display: flex;
     flex-wrap: wrap;
@@ -57,32 +60,12 @@ const { title, description = 'Jeu de focus clavier : atteindre la machine à caf
     justify-content: space-between;
     gap: var(--e-2) var(--e-4);
     padding: var(--e-2) var(--e-4);
-    border-bottom: 1px solid #2c5560;
+    color: #fff;
+    background: var(--petrole);
   }
-  .jeu-entete a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-weight: 700;
-  }
-  .jeu-entete__nom {
-    font-family: var(--police-titre);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #ffd23f;
-  }
-  .jeu-main {
-    width: 100%;
-    max-width: 44rem;
-    margin: 0 auto;
-    padding: var(--e-4) var(--e-3) var(--e-5);
-    text-align: center;
-  }
-  .jeu-pied {
-    text-align: center;
-    padding: var(--e-3);
-    font-size: 0.95rem;
-    color: #c9d9dc;
-  }
+  .jeu-entete a { display: inline-flex; align-items: center; gap: var(--e-3); min-height: 2.75rem; font-weight: 700; color: #fff; }
+  .jeu-entete__nom { font-weight: 800; font-size: 1.25rem; color: var(--jaune); }
+  .jeu-main { width: 100%; max-width: 78rem; margin: 0 auto; padding: var(--e-5) var(--e-4); text-align: center; background: var(--fond); }
+  .jeu-pied { text-align: center; background: var(--fond); padding: var(--e-3); font-size: 1rem; color: var(--texte-doux); }
+  .jeu-pied p { max-width: none; }
 </style>

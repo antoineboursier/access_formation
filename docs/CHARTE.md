@@ -1,90 +1,76 @@
 # Charte graphique
 
-Inspirée des supports de formation Urbilog (« Concevoir des interfaces web accessibles », MAJ 01/2026, et « Sensibilisation AN 1h30 »).
-Relevé effectué sur les PDF le 22/12/2026 (couleurs et polices extraites, contrastes recalculés).
+Nom de la direction : **« le sol podotactile »**. Refonte du 22/12/2026.
 
-## Couleurs
+L'idée : reprendre ce qui guide déjà les personnes aveugles dans la rue. Les **plots** préviennent, les **bandes** guident.
+Ces deux textures, croisées avec le personnage du logo Urbilog (deux arches et un disque), habillent tout le site.
+Une texture porte toujours un sens : elle n'est jamais là pour remplir.
 
-### Palette de la charte
+Le code fait foi : [src/styles/global.css](../src/styles/global.css). Démonstration vivante : la page d'accueil.
 
-| Rôle | Nom | Hex | Usage dans les supports |
-|---|---|---|---|
-| Primaire | Pétrole | `#003A46` | Titres, fonds des pages de section, texte principal |
-| Accent | Rouge Urbilog | `#DE171F` | Mots-clés mis en avant, puces, forme ronde du logo |
-| Travaux pratiques | Terracotta | `#A8462D` | Fond de toutes les pages « Travaux pratiques », quiz, alertes |
-| Texte secondaire | Gris ardoise | `#657A7E` | Sous-titres, texte d'accompagnement |
-| Secondaire | Bleu glacier | `#77AEB9` | Filets, sommaire de section sur fond pétrole |
-| Fond | Lavande pâle | `#FAF8FC` | Fond de couverture |
-| Fond | Crème | `#F8F6F1` | Fond alternatif (support sensibilisation) |
-| Fond | Blanc | `#FFFFFF` | Fond des pages de contenu |
-| Encadré | Gris clair | `#EEEEEE` | Encadrés de critères RGAA |
+## 1. Marque (ce qui change d'un organisme à l'autre)
 
-### Contrastes vérifiés (WCAG 2.x)
-
-| Texte | Fond | Ratio | Verdict |
-|---|---|---|---|
-| Pétrole `#003A46` | Blanc | 12,4:1 | OK partout (AAA) |
-| Pétrole `#003A46` | Lavande `#FAF8FC` | 11,75:1 | OK partout (AAA) |
-| Blanc | Terracotta `#A8462D` | 5,87:1 | OK texte courant (AA) |
-| Bleu glacier `#77AEB9` | Pétrole `#003A46` | 5,04:1 | OK texte courant (AA) |
-| Rouge `#DE171F` | Blanc | 4,94:1 | OK texte courant (AA), limite |
-| Gris ardoise `#657A7E` | Blanc | 4,53:1 | Limite : OK sur blanc pur uniquement |
-| Gris ardoise `#657A7E` | Lavande `#FAF8FC` | 4,29:1 | **Échec** : interdit en texte |
-| Bleu glacier `#77AEB9` | Blanc | 2,46:1 | **Échec** : décoratif uniquement |
-| Rouge `#DE171F` | Pétrole `#003A46` | 2,51:1 | **Échec** : décoratif uniquement |
-
-### Ajustements pour le site (au-delà du minimum)
-
-La règle du formateur dans le support (« ne jamais être sous 4,5 ») s'applique à **tous** les textes, y compris les grands.
-Pour garder une marge confortable, le site utilise des variantes renforcées :
-
-| Jeton | Hex | Remplace | Pourquoi |
-|---|---|---|---|
-| `--color-text-muted` | `#4F6266` (à valider au rendu) | `#657A7E` | Viser au moins 6:1 sur tous les fonds clairs |
-| `--color-accent-text` | `#B8121A` (à valider au rendu) | `#DE171F` | Rouge utilisé en texte : viser au moins 6:1 |
-
-Le rouge et le bleu glacier d'origine restent utilisés pour les formes, filets et décors.
-Les valeurs exactes seront calculées et consignées ici à l'initialisation du code.
-
-## Typographie
-
-| Usage | Police dans les supports | Choix pour le site |
+| Jeton | Urbilog | Rôle |
 |---|---|---|
-| Titres | Tahoma Bold / Arial Bold | Pile système : `Tahoma, Verdana, "Segoe UI", sans-serif` en gras |
-| Texte courant | Arial | `Arial, "Helvetica Neue", Helvetica, sans-serif` |
-| Option lisibilité | - | Luciole (police libre conçue pour la basse vision), proposée dans le sélecteur d'affichage |
+| `--petrole` | `#003A46` | Couleur principale, porte du texte blanc (12,4:1) |
+| `--terracotta` | `#A8462D` | Travaux pratiques, porte du texte blanc (5,87:1) |
+| `--glacier` | `#77AEB9` | Décor, ou texte sur pétrole (5,04:1) |
+| `--rouge` | `#D83629` | Disque du logo. Décor uniquement, jamais en texte |
 
-Pas de police web obligatoire à charger : conforme aux supports et léger (éco-conception, cf. support p.191).
+Le **jaune podotactile** `#FFC93C` est commun à toutes les marques : c'est la couleur du guidage. Texte dessus : `#00252D`.
 
-Échelle (en `rem`, jamais en `px` figés pour le texte) :
+Une marque personnalisée se saisit dans « Animer une formation ». Elle reste sur l'appareil du formateur.
+Garde-fou : une couleur trop claire est foncée automatiquement (7:1 pour la principale, 5,5:1 pour les travaux pratiques).
+La forme tirée du logo Urbilog disparaît sous toute autre marque.
 
-- Texte courant : 1,125 rem (18 px) minimum, interlignage 1,6
-- Petits textes (mentions) : 0,875 rem minimum (jamais sous 14 px, plus strict que le support qui tolère 12 px)
-- Titres : de 1,5 rem (H3) à 2,75 rem (H1)
-- Largeur de paragraphe : 70 caractères maximum (`max-width: 70ch`)
-- Pas d'italique en paragraphe, pas de texte justifié, pas de titres en capitales dans le HTML (capitales via CSS si besoin visuel, avec accents)
+## 2. Rôles
 
-## Formes et repères visuels
+Dans les pages, on n'utilise que les rôles, jamais une couleur en dur : `--fond`, `--surface`, `--texte`, `--texte-doux`, `--lien`, `--action`, `--action-texte`, `--trait`, `--bordure`, `--rouge-texte`, `--vert-ok`, `--tp-texte`.
 
-- Forme signature : demi-cercle/arche pétrole avec disque rouge (couverture). À utiliser en décor de la page d'accueil, en SVG `aria-hidden`.
-- Pages de section : fond pétrole plein, titre blanc en capitales, sommaire en bleu glacier, point rouge sous l'élément actif.
-- Pages TP : fond terracotta, titre blanc gras, encadré pointillé blanc pour les consignes clavier, touches clavier en « pastilles » sombres (`<kbd>`).
-- Encadrés de critère RGAA : fond gris clair, coins arrondis, texte pétrole.
-
-## Composants récurrents (à créer dans le site)
-
-| Composant | Inspiration support | Notes |
+| Texte | Fond | Ratio |
 |---|---|---|
-| Carte d'outil | - | Titre, durée, objectif, critères RGAA liés, lien court |
-| Bandeau TP | Pages terracotta | En-tête des pages d'exercice |
-| Encadré consigne clavier | p.64 | `<kbd>` stylés, bordure pointillée |
-| Encadré critère RGAA | p.58, p.93 | Numéro et intitulé officiel du critère |
-| Bascule avant/après | p.140 « Mauvais exemple / Bon exemple » | Bouton à état (`aria-pressed`), annonce du changement |
-| Sélecteur d'affichage (style switcher) | p.142 | Contraste renforcé, interlignage, police Luciole, arrêt des animations |
-| Focus | p.95 à 97 | Outline épais 3 px, décalé, contraste au moins 4,5:1 sur tous les fonds |
+| `--texte` `#003A46` | lavande `#FAF8FC` | 11,75:1 |
+| `--texte-doux` `#4A5C60` | lavande | plus de 6:1 |
+| `--rouge-texte` `#A8101A` | lavande | 7,2:1 |
+| `--vert-ok` `#146B3A` | blanc | 6,9:1 |
 
-## Focus visible
+## 3. Textures
 
-- `outline: 3px solid` + `outline-offset: 3px`, couleur adaptée au fond : pétrole sur fond clair, blanc sur pétrole et terracotta.
-- Doublé d'un halo (`box-shadow`) de la couleur inverse pour rester visible sur tous les fonds.
-- Jamais `outline: none` sans remplacement équivalent.
+| Texture | Classe | Sens |
+|---|---|---|
+| Bande de guidage | `.guidage` | Sépare l'en-tête, relie les étapes d'un parcours |
+| Plots | `.plots`, `.bandeau-tp` | Attention, on s'arrête : exercice, étape |
+| Guides | `.guides` | On suit : structure et navigation |
+| Trame | `.trame` | Gêne ou alerte : situations de handicap, encadré d'alerte |
+
+- Toujours ton sur ton, et **jamais derrière un texte courant** : la texture s'efface sous le texte ou reste sur le bord.
+- Coupées par « Sans textures » et par le contraste renforcé.
+
+## 4. Typographie
+
+**Atkinson Hyperlegible Next** (Braille Institute, licence OFL), hébergée sur le site. Dessinée pour la basse vision, elle réussit tous les critères de notre testeur.
+
+- Texte courant 18 px, interligne 1,6, 70 caractères par ligne au maximum.
+- Titres en graisse 800, de 1,125 à 4 rem. Jusqu'à 5,75 rem sur l'accueil.
+- Ni italique, ni texte justifié, ni titres en capitales.
+
+## 5. Ambiances (sélecteur « Affichage »)
+
+Claire, nuit, contraste renforcé (clair ou nuit), interligne large, Verdana espacée, animations coupées, sans textures.
+Le jeu de focus et le diaporama suivent les mêmes réglages et la même marque.
+
+## 6. Règles de composition
+
+- Pas de grille de cartes identiques : une bande par chapitre, chacune avec sa couleur **et** sa texture.
+- Pas de surtitre au-dessus des titres, pas de bordure colorée sur un seul côté, pas d'emoji en guise d'icône.
+- Un seul bouton jaune par écran : l'action du moment.
+- Focus : contour de 3 px, décalé de 3 px, doublé d'un halo. Il s'inverse sur fond sombre.
+- Pictogrammes du jeu : Fluent Emoji (Microsoft, licence MIT), dans `public/focus/`.
+
+## 7. Logo
+
+`public/marque/`. Aucun SVG n'est disponible sur le site d'Urbilog : le nôtre est **redessiné** d'après leur PNG officiel. À remplacer par le fichier d'origine dès qu'il est fourni.
+
+## 8. Acme Corp
+
+La boutique fictive a sa propre charte ([src/components/acme/](../src/components/acme/)), volontairement différente, pour ne pas confondre la démonstration et le site.

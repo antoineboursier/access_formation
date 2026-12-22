@@ -4,9 +4,9 @@
  * Principes :
  * - Le contenu est séparé du design : un diaporama ne contient aucune couleur,
  *   le thème graphique est choisi à l'affichage (voir src/styles/diaporama/themes).
- * - Le rythme de la formation est conservé : chaque bloc peut avoir une « étape ».
+ * - Le rythme de la formation est conservé : chaque bloc peut avoir une « étape ».
  *   Étape 0 = visible dès l'arrivée sur la diapositive, puis chaque appui sur
- *   la flèche droite révèle l'étape suivante (comme les animations « au clic »).
+ *   la flèche droite révèle l'étape suivante (comme les animations « au clic »).
  * - Chaque formateur peut avoir ses variantes : un bloc ou une diapositive
  *   peut être réservé à certains formateurs.
  */

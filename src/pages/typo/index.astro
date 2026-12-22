@@ -123,22 +123,22 @@ const references = [
   .typo-champ input[type="text"] { max-width: 30rem; }
   .typo-erreur { margin: 0; font-weight: 700; color: var(--rouge-texte); }
   .typo-erreur:empty { display: none; }
-  .typo-verdict { margin: var(--e-3) 0; padding: var(--e-3) var(--e-4); border-radius: var(--rayon); border-left: 0.5rem solid; font-size: 1.25rem; }
-  .typo-verdict.est-ok { border-color: var(--vert-ok); background: #eaf4ea; }
-  .typo-verdict.est-attention { border-color: #8a5a00; background: #fbf3e1; }
-  .typo-verdict.est-ko { border-color: var(--rouge-texte); background: #fbeaea; }
+  .typo-verdict { margin: var(--e-3) 0; padding: var(--e-3) var(--e-4); border-radius: var(--rayon); border: 3px solid; font-size: 1.25rem; }
+  .typo-verdict.est-ok { border-color: var(--vert-ok); background: color-mix(in srgb, var(--vert-ok) 12%, var(--surface)); }
+  .typo-verdict.est-attention { border-color: var(--jaune); background: color-mix(in srgb, var(--jaune) 22%, var(--surface)); }
+  .typo-verdict.est-ko { border-color: var(--rouge-texte); background: color-mix(in srgb, var(--rouge-texte) 12%, var(--surface)); }
   .typo-verdict p { margin: 0; }
   .typo-criteres { list-style: none; padding: 0; display: grid; gap: var(--e-2); }
-  .typo-criteres li { padding: var(--e-2) var(--e-3); background: var(--blanc); border: 2px solid var(--bordure); border-radius: var(--rayon); }
+  .typo-criteres li { padding: var(--e-2) var(--e-3); background: var(--surface); border: 2px solid var(--bordure); border-radius: var(--rayon); }
   .typo-criteres strong { display: inline-block; min-width: 7.5rem; }
   .typo-reglages { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: end; margin-bottom: var(--e-3); }
   .typo-champ--taille input { width: 14rem; }
   .typo-references__liste { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
   .typo-specimens { display: grid; gap: var(--e-2); margin: var(--e-4) 0; }
-  .typo-specimen { margin: 0; padding: var(--e-2) var(--e-3); background: var(--blanc); border: 2px solid var(--bordure); border-radius: var(--rayon); }
+  .typo-specimen { margin: 0; padding: var(--e-2) var(--e-3); background: var(--surface); border: 2px solid var(--bordure); border-radius: var(--rayon); }
   .typo-specimen.est-testee { border-color: var(--petrole); border-width: 3px; }
   .typo-specimen figcaption { font-size: 0.95rem; color: var(--texte-doux); font-family: var(--police-texte, inherit); }
   .typo-specimen__texte { margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
   .table-defilante { overflow-x: auto; }
-  .typo-tableau { background: var(--blanc); min-width: 44rem; }
+  .typo-tableau { background: var(--surface); min-width: 44rem; }
 </style>

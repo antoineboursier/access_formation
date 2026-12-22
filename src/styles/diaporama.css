@@ -5,24 +5,25 @@
    ========================================================================== */
 
 /* ---------- 1. Thèmes ---------- */
-[data-theme='urbilog'] {
+/* Marque en cours : hérite des jetons de global.css, donc du floquage de la session */
+[data-theme='marque'] {
   --d-fond: #ffffff;
-  --d-texte: #003a46;
+  --d-texte: var(--petrole);
   --d-texte-doux: #4a5c60;
-  --d-accent: #a8101a;
-  --d-accent-deco: #de171f;
-  --d-section-fond: #003a46;
+  --d-accent: var(--terracotta);
+  --d-accent-deco: var(--rouge);
+  --d-section-fond: var(--petrole);
   --d-section-texte: #ffffff;
-  --d-section-doux: #77aeb9;
-  --d-tp-fond: #a8462d;
+  --d-section-doux: color-mix(in srgb, var(--glacier) 70%, #ffffff);
+  --d-tp-fond: var(--terracotta);
   --d-tp-texte: #ffffff;
-  --d-couverture-fond: #faf8fc;
+  --d-couverture-fond: var(--lavande);
   --d-critere-fond: #eeeeee;
-  --d-police-titre: Tahoma, Verdana, 'Segoe UI', sans-serif;
-  --d-police-texte: Arial, Helvetica, sans-serif;
-  --d-deco-arche: #003a46;
-  --d-deco-disque: #de171f;
-  --d-focus: #003a46;
+  --d-police-titre: var(--police-titre);
+  --d-police-texte: var(--police-texte);
+  --d-deco-arche: var(--petrole);
+  --d-deco-disque: var(--rouge);
+  --d-focus: var(--petrole);
 }
 [data-theme='neutre'] {
   --d-fond: #fbfaf7;
@@ -65,7 +66,7 @@
   --focus-halo: #16191d;
 }
 .diapo-barre a, .diapo-barre label { color: #fff; }
-.diapo-barre__titre { font-weight: 700; margin: 0 auto 0 0; }
+.diapo-barre__titre { font-size: 1.125rem; font-weight: 700; letter-spacing: 0; margin: 0 auto 0 0; }
 .diapo-barre__groupe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
 .diapo-barre select { min-height: 2.75rem; }
 .diapo-barre .bouton { color: #16191d; background: #fff; border-color: #fff; padding-inline: var(--e-3); }
@@ -249,7 +250,7 @@
 .diapo__video-repli { display: none; }
 
 /* Fenêtre d'export */
-.export-pdf { max-width: 42rem; width: calc(100% - 2rem); color: var(--texte); background: var(--blanc); border: 0; border-radius: var(--rayon); padding: var(--e-4); }
+.export-pdf { max-width: 42rem; width: calc(100% - 2rem); color: var(--texte); background: var(--surface); border: 0; border-radius: var(--rayon); padding: var(--e-4); }
 .export-pdf::backdrop { background: rgb(0 0 0 / 0.7); }
 .export-pdf h2 { margin-top: 0; }
 .export-pdf fieldset { border: 2px solid var(--bordure); border-radius: var(--rayon); padding: var(--e-2) var(--e-3); margin: 0 0 var(--e-3); }
@@ -301,4 +302,4 @@
   .avec-notes .diapo__notes:not(:empty) { display: block !important; margin-top: 2cqi; padding-top: 1.5cqi; border-top: 0.2cqi solid currentColor; font-size: 1.6cqi; }
   .avec-notes .diapo__notes::before { content: 'Notes : '; font-weight: 700; }
 }
-.lien-bouton { padding: 0; font: inherit; color: var(--petrole); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 2.75rem; }
+.lien-bouton { padding: 0; font: inherit; color: var(--texte); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 2.75rem; }

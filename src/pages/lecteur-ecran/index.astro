@@ -8,7 +8,7 @@ import '../../styles/vue-lecteur.css';
   <div class="encadre encadre--consigne">
     <ul>
       <li>Naviguez dans la boutique avec <kbd>Tab</kbd> : le bandeau en bas de l'écran affiche ce qu'un lecteur d'écran annoncerait.</li>
-      <li>Utilisez « Élément suivant » pour une <strong>lecture linéaire</strong>, comme avec les flèches d'un lecteur d'écran : titres, textes, images, tout y passe.</li>
+      <li>Utilisez « Élément suivant » pour une <strong>lecture linéaire</strong>, comme avec les flèches d'un lecteur d'écran : titres, textes, images, tout y passe.</li>
       <li>Activez la <strong>vue lecteur d'écran</strong> pour voir ce qui reste de la page quand on ne la voit plus.</li>
     </ul>
     <p>Les annonces imitent NVDA en français. C'est une approximation pédagogique : rien ne remplace un test avec un vrai lecteur d'écran.</p>
@@ -46,18 +46,18 @@ import '../../styles/vue-lecteur.css';
 
   <h2>Ce qu'il faut remarquer</h2>
   <ul>
-    <li>La vignette sans attribut <code>alt</code> : le lecteur lit « IMG_2034_final_v2.svg ».</li>
-    <li>La bannière : tout le texte est dans l'image. Avec l'alternative « Bannière promo », le code promo disparaît.</li>
-    <li>Le bouton favori et le bouton de recherche : seulement « bouton ». À quoi servent-ils ?</li>
+    <li>La vignette sans attribut <code>alt</code> : le lecteur lit « IMG_2034_final_v2.svg ».</li>
+    <li>La bannière : tout le texte est dans l'image. Avec l'alternative « Bannière promo », le code promo disparaît.</li>
+    <li>Le bouton favori et le bouton de recherche : seulement « bouton ». À quoi servent-ils ?</li>
     <li>Le prix barré : dans la version avec défauts, impossible de savoir que 56,99 € est l'ancien prix.</li>
     <li>Les pastilles de coloris et le point de stock : l'information n'est portée que par la couleur.</li>
-    <li>La lettre d'information : sans label, le placeholder est lu, puis disparaît à la saisie. Et le bouton dit « OK ».</li>
+    <li>La lettre d'information : sans label, le placeholder est lu, puis disparaît à la saisie. Et le bouton dit « OK ».</li>
   </ul>
 
   <div class="sous-titres zone-sombre" role="region" aria-label="Sous-titres du lecteur d'écran">
     <div class="sous-titres__texte">
       <p class="sous-titres__etiquette" aria-hidden="true">Le lecteur d'écran dit :</p>
-      <p class="sous-titres__annonce" data-annonce>Appuyez sur Tab dans la boutique, ou sur « Élément suivant ».</p>
+      <p class="sous-titres__annonce" data-annonce>Appuyez sur Tab dans la boutique, ou sur « Élément suivant ».</p>
       <p class="sous-titres__defaut" data-defaut hidden></p>
     </div>
     <div class="sous-titres__actions">
@@ -145,7 +145,7 @@ import '../../styles/vue-lecteur.css';
   :global(html) { scroll-padding-bottom: 10rem; }
   :global(body) { padding-bottom: 9rem; }
   .demo {
-    border: 3px solid var(--petrole);
+    border: 3px solid var(--trait);
     border-radius: var(--rayon);
     overflow: clip;
     margin-bottom: var(--e-5);
@@ -166,7 +166,7 @@ import '../../styles/vue-lecteur.css';
     border-top: 4px solid #b98bd6;
   }
   .sous-titres__texte { flex: 1 1 24rem; min-width: 0; }
-  .sous-titres__etiquette { margin: 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #d9c2ea; }
+  .sous-titres__etiquette { margin: 0; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #d9c2ea; }
   .sous-titres__annonce { margin: 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 700; max-width: none; }
   .sous-titres__defaut { margin: var(--e-1) 0 0; color: #ffc9c2; font-weight: 700; max-width: none; }
   .sous-titres__actions { display: flex; gap: var(--e-2); flex-wrap: wrap; }

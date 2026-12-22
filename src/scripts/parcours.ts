@@ -106,7 +106,7 @@ const etapes: Etape[] = [
         });
         $('[data-erreur3]', form).hidden = valide;
         if (valide) reussite('Adresse enregistrée. Respirez.');
-        else erreur('Le formulaire refuse de continuer. Il affiche « Erreur » et colore des bordures en rouge, sans dire quoi corriger.');
+        else erreur('Le formulaire refuse de continuer. Il affiche « Erreur » et colore des bordures en rouge, sans dire quoi corriger.');
       });
     },
   },
@@ -170,8 +170,8 @@ const etapes: Etape[] = [
       s.querySelectorAll<HTMLButtonElement>('[data-p5]').forEach((b) => {
         b.addEventListener('click', () => {
           if (courante !== 5) return;
-          if (b.dataset.p5 === 'payer') reussite('Paiement validé. C\'était le second bouton « bouton ».');
-          else erreur('Commande annulée ! Ce bouton était une croix rouge. Le lecteur d\'écran disait seulement « bouton ».');
+          if (b.dataset.p5 === 'payer') reussite('Paiement validé. C\'était le second bouton « bouton ».');
+          else erreur('Commande annulée ! Ce bouton était une croix rouge. Le lecteur d\'écran disait seulement « bouton ».');
         });
       });
     },
@@ -179,6 +179,7 @@ const etapes: Etape[] = [
 ];
 
 const demarrees = new Set<number>();
+let depart = 0;
 
 function lancer(n: number) {
   sim?.toutArreter();
@@ -226,7 +227,9 @@ function terminer(abandon = false) {
   const total = erreurs.reduce((a, b) => a + b, 0);
   $('[data-bilan]').textContent = abandon
     ? `Vous avez abandonné à l'étape ${courante}, avec ${total} erreur${total > 1 ? 's' : ''}. La commande n'est jamais arrivée : Acme Corp a perdu une cliente ou un client, sans même le savoir.`
-    : `Vous avez franchi ${reussies} étape${reussies > 1 ? 's' : ''} sur 5 par vous-même, avec ${total} erreur${total > 1 ? 's' : ''}. Dans la vraie vie, il n'y a pas de bouton « passer cette étape ».`;
+    : `Vous avez franchi ${reussies} étape${reussies > 1 ? 's' : ''} sur 5 par vous-même, avec ${total} erreur${total > 1 ? 's' : ''}. Dans la vraie vie, il n'y a pas de bouton « passer cette étape ».`;
+  // Remonté dans la session en direct, s'il y en a une (src/session/suivi.ts)
+  window.dispatchEvent(new CustomEvent('parcours-termine', { detail: { reussies, erreurs: total, temps: Math.round(performance.now() - depart) } }));
   $('[data-titre-fin]').focus();
 }
 
@@ -235,6 +238,7 @@ function terminer(abandon = false) {
 $('[data-commencer]').addEventListener('click', () => {
   ecrans.intro.hidden = true;
   ecrans.jeu.hidden = false;
+  depart = performance.now();
   lancer(1);
 });
 

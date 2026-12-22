@@ -1,0 +1,55 @@
+---
+/**
+ * Les outils, chapitre par chapitre. Chaque chapitre a une couleur ET une texture :
+ * l'information ne repose jamais sur la couleur seule (support p.168 à 173).
+ */
+import { outils, chapitres, ordreChapitres } from '../data/outils';
+const texture = { sensibilisation: 'trame', introduction: 'plots', structurer: 'guides', presenter: 'plots' } as const;
+---
+{ordreChapitres.map((ch) => {
+  const liste = outils.filter((o) => o.chapitre === ch);
+  if (!liste.length) return null;
+  return (
+    <section class:list={['chapitre', `chapitre--${ch}`]} aria-labelledby={`ch-${ch}`}>
+      <div class:list={['chapitre__bord', texture[ch]]} aria-hidden="true"></div>
+      <div class="chapitre__tete">
+        <h3 id={`ch-${ch}`}>{chapitres[ch].titre}</h3>
+        <p>{chapitres[ch].description}</p>
+      </div>
+      <ul class="chapitre__liste" role="list">
+        {liste.map((o) => (
+          <li>
+            <a href={o.url}>{o.titre}</a>
+            <p>{o.resume}</p>
+            <p class="chapitre__meta"><span class="sr-only">Durée : </span>{o.duree} · <code>{o.url.replace(/\/$/, '')}</code></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+})}
+<style>
+  .chapitre { position: relative; display: grid; margin-bottom: var(--e-5); border-radius: var(--rayon); overflow: hidden; color: #fff; }
+  .chapitre--sensibilisation { background: var(--terracotta); }
+  .chapitre--structurer { background: var(--petrole); }
+  .chapitre--presenter, .chapitre--introduction { background: var(--jaune); color: #00252d; }
+  :global(:root[data-ambiance='nuit']) .chapitre--structurer { outline: 2px solid var(--trait); outline-offset: -2px; }
+  .chapitre__bord { height: 3.5rem; }
+  .chapitre__tete { padding: var(--e-3) var(--e-4) var(--e-4); }
+  .chapitre__tete h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); margin: 0 0 var(--e-2); }
+  .chapitre__tete p { margin: 0; }
+  .chapitre__liste { list-style: none; margin: 0 0.4rem 0.4rem; padding: 0; color: var(--texte); background: var(--surface); border-radius: calc(var(--rayon) - 0.3rem); }
+  .chapitre__liste li { position: relative; max-width: none; padding: var(--e-3) var(--e-4); }
+  .chapitre__liste li + li { border-top: 1px solid var(--bordure); }
+  .chapitre__liste a { font-size: 1.375rem; font-weight: 800; }
+  .chapitre__liste a::after { content: ''; position: absolute; inset: 0; }
+  .chapitre__liste li:hover { background: var(--gris-clair); }
+  .chapitre__liste p { margin: var(--e-1) 0 0; }
+  .chapitre__meta { font-weight: 700; }
+  @media (min-width: 60rem) {
+    .chapitre { grid-template: auto 1fr / 21rem 1fr; }
+    .chapitre__tete { grid-area: 1 / 1; padding: var(--e-4) var(--e-4) var(--e-3); }
+    .chapitre__bord { grid-area: 2 / 1; height: auto; min-height: 3rem; }
+    .chapitre__liste { grid-area: 1 / 2 / 3 / 3; margin: 0.4rem 0.4rem 0.4rem 0; }
+  }
+</style>

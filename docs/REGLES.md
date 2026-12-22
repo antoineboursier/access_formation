@@ -81,7 +81,16 @@ Le site est un **support de formation à l'accessibilité** : il doit être exem
 - Pas de copie de jeux ou d'outils existants : on peut reprendre une **mécanique**, avec nos propres contenus, niveaux et visuels.
 - Polices et images : licence libre vérifiée et consignée.
 
-## 7. Suivi
+## 7. Sessions, données et documents
+
+- Le document de fin s'appelle « certificat de présence ». Jamais diplôme, certification, réussite ou validation.
+- L'email est facultatif, sert uniquement à l'envoi des résultats, et disparaît au bout d'un mois. Il ne figure jamais dans le kit.
+- L'écran de la salle n'affiche que les prénoms.
+- Aucun nom d'organisme client dans le dépôt. Chaque marque ne voit que la sienne, à l'écran comme dans les documents.
+- Dans les pages, uniquement les jetons de rôle de `global.css`, jamais une couleur en dur.
+- `npm test` doit passer avant chaque publication.
+
+## 8. Suivi
 
 - Chaque session de travail est consignée dans JOURNAL.md.
 - Chaque idée nouvelle va dans IDEES.md.

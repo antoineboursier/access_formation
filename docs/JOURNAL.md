@@ -4,6 +4,34 @@ Entrées les plus récentes en haut. Format : date, ce qui a été fait, décisi
 
 ---
 
+## 22/12/2026 (soir) - Nouvelle charte et formation complète à l'écran
+
+**Fait**
+
+- Charte refaite : direction « le sol podotactile » (voir CHARTE.md), police Atkinson Hyperlegible Next, ambiance nuit, option sans textures, accueil et pages d'outils refondus. Logo Urbilog redessiné en SVG.
+- Jeu de focus : 12 niveaux, cases plus grandes, chronomètre général cumulé, thé qui renvoie au départ (niveau 5), erreur presque invisible (niveau 8), mise à jour avec faux liens (niveau 10), menu burger de dix entrées (niveau 11), cent cases et raccourci réservé aux lecteurs d'écran (niveau 12).
+- Espace d'animation (/session/) : préparer, accueillir, animer, évaluer, clore, sur une seule page.
+- Écran des participant·es (/rejoindre/) et écran de la salle (/ecran/).
+- Questions en direct (4 choix ou réponse libre), quiz de fin de 10 questions, scores des jeux remontés automatiquement.
+- Clôture : aperçu des mails, certificats de présence au choix, Excel, bilan PDF, kit zip sans aucune adresse email.
+- Marque Urbilog, neutre ou personnalisée, appliquée partout.
+- Page d'avancement (/bilan/).
+- Tests : toute la chaîne de formation, effacement des emails, axe sur 19 pages dans 5 modes. 7 tests sur 7 réussis.
+
+**Décidé**
+
+- Certificat de **présence** uniquement : ni diplôme, ni certification.
+- Le support PDF Urbilog n'entre pas dans le kit d'une autre marque.
+- Avant la révélation, l'écran de la salle ne montre ni les votes ni la bonne réponse.
+
+**À faire**
+
+- Ouvrir le fichier Excel dans Excel (vérifié seulement par sa structure).
+- Test avec un vrai lecteur d'écran (NVDA) et avec de vraies personnes.
+- Brancher Supabase et l'envoi des mails, après accord. Remplacer les questions provisoires.
+
+---
+
 ## 22/12/2026 (fin de journée) - Acme, simulateur, parcours, typo, diaporama
 
 **Fait**

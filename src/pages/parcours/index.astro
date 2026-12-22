@@ -9,7 +9,7 @@ const etapes = [
   { titre: 'Saisir le code promo', situation: 'Dyslexie (simulation exagérée)', obstacle: 'Un code plein de lettres miroirs (b, d, p, q), noyé dans un paragraphe, et un champ sans label.', correction: 'Codes sans caractères ambigus, mis en valeur et copiables en un clic, champ avec un label visible.', reference: 'RGAA 11.1, support p.207-208 et p.228' },
   { titre: 'Remplir la livraison', situation: 'Troubles de l\'attention et surcharge anxieuse', obstacle: 'Distractions, compte à rebours, champs sans label et erreurs signalées par la seule couleur rouge.', correction: 'Labels visibles, erreurs en texte reliées au champ, pas de minuteur ou un minuteur prolongeable, pas de sollicitations parasites.', reference: 'RGAA 11.1, 11.10, 13.1, support p.218 à 227' },
   { titre: 'Prouver que vous êtes humain', situation: 'Tremblements', obstacle: 'Un captcha à glisser avec précision, sans alternative au clavier ni alternative simple.', correction: 'Éviter les captchas. Sinon, proposer une alternative accessible (question simple, vérification invisible) et un geste simple.', reference: 'RGAA 1.4 et 7.3, WCAG 2.5.7, support p.116' },
-  { titre: 'Payer', situation: 'Cécité, avec un lecteur d\'écran', obstacle: 'Deux boutons-icônes sans nom accessible : le lecteur d\'écran dit seulement « bouton ».', correction: 'Un nom accessible explicite sur chaque bouton, de préférence un texte visible.', reference: 'RGAA 11.9 et 6.1, support p.78-79' },
+  { titre: 'Payer', situation: 'Cécité, avec un lecteur d\'écran', obstacle: 'Deux boutons-icônes sans nom accessible : le lecteur d\'écran dit seulement « bouton ».', correction: 'Un nom accessible explicite sur chaque bouton, de préférence un texte visible.', reference: 'RGAA 11.9 et 6.1, support p.78-79' },
 ];
 ---
 <Outil slug="parcours">
@@ -171,13 +171,13 @@ const etapes = [
     z-index: 80;
     padding: var(--e-3) var(--e-4);
     margin-bottom: var(--e-3);
-    background: var(--blanc);
+    background: var(--surface);
     border: 2px solid var(--bordure);
-    border-left: 0.5rem solid var(--terracotta);
+    border-color: var(--terracotta);
     border-radius: var(--rayon);
   }
   .parcours-entete h2 { margin: 0 0 var(--e-2); }
-  .parcours-progression { margin: 0; font-weight: 700; color: var(--terracotta); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; }
+  .parcours-progression { margin: 0; font-weight: 700; color: var(--tp-texte); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; }
   .parcours-situation { margin: 0 0 var(--e-2); font-weight: 700; color: var(--texte-doux); }
   .parcours-consigne { font-size: 1.25rem; }
   .parcours-retour { font-weight: 700; min-height: 1.6em; }
@@ -186,12 +186,12 @@ const etapes = [
   .parcours-actions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
   .parcours-scene {
     position: relative;
-    border: 3px solid var(--petrole);
+    border: 3px solid var(--trait);
     border-radius: var(--rayon);
     overflow: clip;
     min-height: 22rem;
   }
-  .parcours-tableau { background: var(--blanc); margin-bottom: var(--e-4); }
+  .parcours-tableau { background: var(--surface); margin-bottom: var(--e-4); }
 
   /* Étape 2 */
   .p2-texte { max-width: 60ch; font-size: 1.05rem; }

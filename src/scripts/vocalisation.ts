@@ -133,7 +133,7 @@ export function annoncer(el: Element, avecGroupe = true): Annonce {
   if (courant) morceaux.push(courant === 'page' ? 'page actuelle' : 'actuel');
 
   if (!nom && (role === 'bouton' || role === 'lien')) {
-    defaut = `Ce ${role} n'a pas de nom accessible : le lecteur d'écran dit seulement « ${role} ».`;
+    defaut = `Ce ${role} n'a pas de nom accessible : le lecteur d'écran dit seulement « ${role} ».`;
   }
   if (el instanceof HTMLImageElement && el.getAttribute('alt') === null) {
     defaut = 'Image sans attribut alt : le lecteur d\'écran lit le nom du fichier.';
@@ -149,7 +149,7 @@ export function annoncer(el: Element, avecGroupe = true): Annonce {
 }
 
 /* ------------------------------------------------------------------ */
-/* Lecture linéaire : la liste des « morceaux » lus dans l'ordre du code */
+/* Lecture linéaire : la liste des « morceaux » lus dans l'ordre du code */
 /* ------------------------------------------------------------------ */
 
 export interface Morceau {
@@ -258,7 +258,7 @@ export function lectureLineaire(racine: Element): Morceau[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Vue « lecteur d'écran » : ce qui reste quand on ne voit plus la page  */
+/* Vue « lecteur d'écran » : ce qui reste quand on ne voit plus la page  */
 /* ------------------------------------------------------------------ */
 
 export function vueLecteur(racine: HTMLElement, active: boolean) {

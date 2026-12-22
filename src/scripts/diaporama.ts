@@ -190,7 +190,7 @@ if (racine) {
     afficher();
   });
 
-  const theme = localStorage.getItem('af-diapo-theme') || 'urbilog';
+  const theme = localStorage.getItem('af-diapo-theme') === 'neutre' ? 'neutre' : 'marque';
   racine.dataset.theme = theme;
   choixTheme.value = theme;
   choixTheme.addEventListener('change', () => {
@@ -259,7 +259,7 @@ if (racine) {
     remplirListe(lireSelection());
     const nom = choixFormateur.selectedOptions[0]?.textContent ?? '';
     racine.querySelector('[data-export-formateur]')!.textContent = formateur === 'tous'
-      ? 'Attention : le mode « Tous (préparation) » imprime les variantes de chaque formateur. Choisissez d\'abord votre nom dans la barre.'
+      ? 'Attention : le mode « Tous (préparation) » imprime les variantes de chaque formateur. Choisissez d\'abord votre nom dans la barre.'
       : `Version de ${nom}.`;
     dialogue.showModal();
   });

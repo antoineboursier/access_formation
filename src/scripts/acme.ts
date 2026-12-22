@@ -1,6 +1,6 @@
 /**
  * Comportements de la boutique fictive Acme Corp.
- * Émet l'événement « acme-ajout » quand le panier est ajouté (utilisé par le parcours).
+ * Émet l'événement « acme-ajout » quand le panier est ajouté (utilisé par le parcours).
  */
 
 document.querySelectorAll<HTMLElement>('[data-acme]').forEach((acme) => {

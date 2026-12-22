@@ -62,7 +62,7 @@ const lienExterne = (href: string) => href.startsWith('/');
         case 'citation':
           return (
             <figure class="diapo__citation" {...a}>
-              <blockquote><p>« {b.texte} »</p></blockquote>
+              <blockquote><p>« {b.texte} »</p></blockquote>
               {b.auteur && <figcaption>{b.auteur}</figcaption>}
             </figure>
           );

@@ -4,6 +4,7 @@
  * Les métadonnées viennent du catalogue src/data/outils.ts.
  */
 import Base from './Base.astro';
+import Arches from '../components/Arches.astro';
 import { outils, chapitres } from '../data/outils';
 
 interface Props {
@@ -17,6 +18,7 @@ if (!outil) throw new Error(`Outil inconnu : ${slug}`);
 <Base title={outil.titre} description={outil.resume} evitement={evitement}>
   <slot name="head" slot="head" />
   <div class="bandeau-tp zone-sombre">
+    <div class="bandeau-tp__deco"><Arches /></div>
     <div class="conteneur">
       <p class="etiquette">Travaux pratiques · {chapitres[outil.chapitre].titre}</p>
       <h1>{outil.titre}</h1>
@@ -41,6 +43,10 @@ if (!outil) throw new Error(`Outil inconnu : ${slug}`);
 </Base>
 
 <style>
+  .bandeau-tp { overflow: hidden; }
+  .bandeau-tp .conteneur { position: relative; }
+  .bandeau-tp__deco { display: none; position: absolute; right: max(-4rem, calc(50% - 44rem)); top: -5rem; width: 20rem; }
+  @media (min-width: 70rem) { .bandeau-tp__deco { display: block; } }
   .bandeau-tp__resume { font-size: 1.25rem; }
   .meta {
     display: flex;

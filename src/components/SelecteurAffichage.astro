@@ -5,7 +5,9 @@
  * Préférences conservées dans localStorage et appliquées sur <html data-*>.
  */
 const options = [
-  { cle: 'contraste', valeur: 'renforce', label: 'Contraste renforcé', aide: 'Texte noir sur fond blanc.' },
+  { cle: 'ambiance', valeur: 'nuit', label: 'Ambiance nuit', aide: 'Fond sombre, pour les yeux fatigués ou une salle obscure.' },
+  { cle: 'textures', valeur: 'off', label: 'Sans textures', aide: 'Aplats unis, pour un écran plus calme.' },
+  { cle: 'contraste', valeur: 'renforce', label: 'Contraste renforcé', aide: 'Noir et blanc, sans décor.' },
   { cle: 'interligne', valeur: 'large', label: 'Interlignage large', aide: 'Plus d\'espace entre les lignes.' },
   { cle: 'police', valeur: 'lisible', label: 'Police très lisible', aide: 'Verdana, lettres plus espacées.' },
   { cle: 'animations', valeur: 'off', label: 'Arrêter les animations', aide: 'Coupe les mouvements et les simulations animées.' },
@@ -13,7 +15,7 @@ const options = [
 ---
 <div class="affichage">
   <button type="button" class="affichage__bouton" aria-expanded="false" aria-controls="panneau-affichage">
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20V2Zm0 2v16a8 8 0 0 1 0-16Z"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>
     Affichage
   </button>
   <div id="panneau-affichage" class="affichage__panneau" hidden>
@@ -101,8 +103,8 @@ const options = [
     border-radius: var(--rayon);
     cursor: pointer;
   }
-  .affichage__bouton:hover { background: #00525f; }
-  .affichage__bouton[aria-expanded='true'] { background: var(--blanc); color: var(--petrole); }
+  .affichage__bouton:hover { background: var(--petrole-vif); }
+  .affichage__bouton[aria-expanded='true'] { background: var(--surface); color: var(--texte); }
   .affichage__panneau {
     position: absolute;
     right: 0;
@@ -111,12 +113,12 @@ const options = [
     width: min(22rem, 90vw);
     padding: var(--e-3);
     color: var(--texte);
-    background: var(--fond);
-    border: 2px solid var(--petrole);
+    background: var(--surface);
+    --focus-couleur: var(--action);
+    --focus-halo: var(--surface);
+    border: 2px solid var(--trait);
     border-radius: var(--rayon);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
-    --focus-couleur: var(--petrole);
-    --focus-halo: var(--blanc);
   }
   .affichage__panneau fieldset { margin: 0 0 var(--e-2); }
   .affichage__note { font-size: 0.95rem; color: var(--texte-doux); margin: 0; }

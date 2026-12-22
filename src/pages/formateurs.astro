@@ -16,7 +16,7 @@ import { outils, chapitres, ordreChapitres } from '../data/outils';
       const liste = outils.filter((o) => o.chapitre === ch);
       if (!liste.length) return null;
       return (
-        <section aria-labelledby={`f-${ch}`}>
+        <section>
           <h2 id={`f-${ch}`}>{chapitres[ch].titre}</h2>
           <div class="tableau-defilant" role="region" aria-labelledby={`f-${ch}`} tabindex="0">
             <table>
@@ -51,5 +51,5 @@ import { outils, chapitres, ordreChapitres } from '../data/outils';
 
 <style>
   .tableau-defilant { overflow-x: auto; }
-  .tableau-defilant table { min-width: 48rem; background: var(--blanc); }
+  .tableau-defilant table { min-width: 48rem; background: var(--surface); }
 </style>

@@ -1,0 +1,25 @@
+---
+/** Bandeau de rappel : ramène vers la session en cours, et signale une nouvelle activité lancée par le formateur. */
+---
+<p class="bandeau-session" data-bandeau-session role="status" hidden></p>
+<script>
+  import '../session/suivi';
+  import { ecouter, moi } from '../session/magasin';
+  import { el } from '../session/dom';
+  const bandeau = document.querySelector<HTMLElement>('[data-bandeau-session]')!;
+  let texte = '';
+  if (moi() && !location.pathname.startsWith('/rejoindre')) {
+    ecouter((s) => {
+      if (!s) { bandeau.hidden = true; return; }
+      const nouveau = s.close ? 'La formation est terminée.' : s.activite ? `En ce moment : ${s.activite.titre}` : 'Vous participez à une session.';
+      if (nouveau === texte) return;
+      texte = nouveau;
+      bandeau.hidden = false;
+      bandeau.replaceChildren(el('span', {}, texte), el('a', { href: '/rejoindre/' }, 'Revenir à la session'));
+    });
+  }
+</script>
+<style>
+  .bandeau-session { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-1) var(--e-4); max-width: none; margin: 0; padding: var(--e-2) var(--e-3); font-weight: 700; color: #00252d; background: var(--jaune); }
+  .bandeau-session :global(a) { color: inherit; }
+</style>

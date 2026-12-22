@@ -8,6 +8,11 @@ import { niveaux } from '../data/focus';
     <h1>Plan du site</h1>
     <ul class="plan">
       <li><a href="/">Accueil</a></li>
+      <li><a href="/session/">Animer une formation</a>
+        <ul><li><a href="/ecran/">Écran de la salle</a></li></ul>
+      </li>
+      <li><a href="/rejoindre/">Rejoindre une formation</a></li>
+      <li><a href="/outils/">Tous les outils</a></li>
       {ordreChapitres.map((ch) => (
         <li>
           {chapitres[ch].titre}
@@ -37,6 +42,7 @@ import { niveaux } from '../data/focus';
       <li><a href="/diaporama/">Module diaporama (prototype)</a>
         <ul><li><a href="/diaporama/demo/">Démonstration du module diaporama</a></li></ul>
       </li>
+      <li><a href="/bilan/">Avancement du projet</a></li>
       <li><a href="/accessibilite/">Accessibilité du site</a></li>
     </ul>
   </div>

@@ -1,0 +1,29 @@
+---
+/** Forme signature : le personnage du logo, agrandi et rempli par les textures du sol podotactile. Décorative. */
+---
+<svg class="arches" viewBox="0 0 400 520" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="ar-plots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="7" class="ar-relief" /></pattern>
+    <pattern id="ar-guides" width="26" height="60" patternUnits="userSpaceOnUse"><rect x="8" y="4" width="10" height="52" rx="5" class="ar-relief" /></pattern>
+  </defs>
+  <g class="ar-haut">
+    <path d="M0 0H88V100a112 112 0 0 0 224 0V0H400V100A200 200 0 0 1 0 100Z" />
+    <path d="M0 0H88V100a112 112 0 0 0 224 0V0H400V100A200 200 0 0 1 0 100Z" fill="url(#ar-guides)" class="ar-tex" />
+  </g>
+  <g class="ar-bas">
+    <path d="M0 520V500A200 200 0 0 1 400 500V520H312V500a112 112 0 0 0-224 0V520Z" />
+    <path d="M0 520V500A200 200 0 0 1 400 500V520H312V500a112 112 0 0 0-224 0V520Z" fill="url(#ar-plots)" class="ar-tex" />
+  </g>
+  <circle cx="200" cy="92" r="62" class="ar-disque" />
+</svg>
+<style>
+  .arches { display: block; width: 100%; height: auto; overflow: visible; }
+  .ar-haut > path:first-child { fill: var(--glacier); }
+  .ar-bas > path:first-child { fill: var(--jaune); }
+  .ar-haut .ar-relief { fill: #00252d; opacity: 0.22; }
+  .ar-bas .ar-relief, .ar-relief { fill: #00252d; opacity: 0.2; }
+  .ar-disque { fill: var(--rouge); }
+  /* Forme tirée du logo Urbilog : jamais montrée sous une autre marque */
+  :global(:root[data-marque]) .arches { display: none; }
+  :global(:root[data-textures='off']) .ar-tex, :global(:root[data-contraste='renforce']) .ar-tex { display: none; }
+</style>

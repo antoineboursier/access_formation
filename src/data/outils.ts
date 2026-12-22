@@ -82,7 +82,7 @@ export const outils: Outil[] = [
     url: '/focus/',
     titre: 'Jeu de focus',
     resume:
-      'Atteindre le café au clavier, à travers 13 niveaux piégés : focus supprimé, peu contrasté ou masqué, ordre de tabulation absurde, pièges clavier, modale, liens d\'évitement.',
+      'Atteindre le café au clavier, à travers 12 niveaux piégés : focus supprimé, peu contrasté ou masqué, ordre de tabulation absurde, pièges clavier, modale, liens d\'évitement.',
     chapitre: 'structurer',
     duree: '10 à 15 min',
     pagesSupport: 'p.93 à 106, p.128',

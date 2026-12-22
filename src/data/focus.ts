@@ -1,5 +1,5 @@
 /**
- * Jeu de focus : thème « Le café du lundi matin ».
+ * Jeu de focus : thème « Le café du lundi matin ».
  * Chaque niveau est décrit ici ; les pages sont générées par src/pages/focus/[niveau].astro.
  * Mécanique inspirée du principe d'Hocus :focus (licence MIT), contenus originaux.
  *
@@ -19,8 +19,6 @@ export const objets = {
   the: { emoji: '🍵', nom: 'Thé' },
   reunion: { emoji: '📅', nom: 'Réunion surprise' },
   bavard: { emoji: '🗣️', nom: 'Collègue bavard' },
-  dossier: { emoji: '📁', nom: 'Dossier prioritaire du manager' },
-  cafeteria: { emoji: '🍽️', nom: 'Entrée de la cafétéria' },
   trombone: { emoji: '📎', nom: 'Trombone' },
   imprimante: { emoji: '🖨️', nom: 'Imprimante en panne' },
   classeur: { emoji: '🗂️', nom: 'Classeur' },
@@ -61,6 +59,7 @@ export const objets = {
   memo: { emoji: '📝', nom: 'Mémo' },
   ballon: { emoji: '🎈', nom: "Ballon d'anniversaire" },
   gateau: { emoji: '🎂', nom: "Gâteau d'anniversaire" },
+  menu: { emoji: '☰', nom: 'Menu' },
 } satisfies Record<string, Objet>;
 
 export type CleObjet = keyof typeof objets;
@@ -71,9 +70,9 @@ export type TypeTuile =
   | 'normale'
   | 'saute' /* tabindex="-1" */
   | 'piege' /* renvoie le focus en arrière */
-  | 'prioritaire' /* tabindex positif */
+  | 'leurre' /* validé, il renvoie au départ */
   | 'modale' /* ouvre une fenêtre à la prise de focus */
-  | 'cible-evitement';
+  | 'menu'; /* validé, il remplace la grille par le menu du niveau */
 
 export interface Tuile {
   objet: CleObjet;
@@ -99,7 +98,11 @@ export interface Niveau {
   lueurDepart?: boolean;
   bandeau?: string;
   evitement?: string;
-  modale?: { titre: string; texte: string };
+  modale?: { titre: string; texte: string; fauxLiens: string[] };
+  /** Seconde grille, ouverte par la tuile « menu » (même page, même chronomètre). */
+  menu?: { titre: string; tuiles: Tuile[] };
+  /** Lien vers l'arrivée réservé aux lecteurs d'écran, présent si l'option est cochée. */
+  evitementLecteur?: string;
   grille?: 'normale' | 'geante';
   corrige: Corrige;
 }
@@ -121,15 +124,12 @@ const remplissage: CleObjet[] = [
   'ballon', 'gateau',
 ];
 
-/** Grille géante du niveau 12 : 60 tuiles. */
-function grilleGeante(): Tuile[] {
-  const liste: Tuile[] = [{ objet: 'vous', type: 'depart' }];
-  for (let i = 1; i < 60; i++) {
-    if (i === 55) liste.push({ objet: 'cafeteria', type: 'cible-evitement' });
-    else if (i === 57) liste.push({ objet: 'cafe', type: 'arrivee' });
-    else liste.push({ objet: remplissage[(i * 7) % remplissage.length], type: 'normale' });
-  }
-  return liste;
+/** Longue suite de tuiles : départ, remplissage, et quelques tuiles spéciales. */
+function longueGrille(total: number, special: Record<number, Tuile>): Tuile[] {
+  return Array.from({ length: total }, (_, i): Tuile =>
+    i === 0
+      ? { objet: 'vous', type: 'depart' }
+      : special[i] ?? { objet: remplissage[(i * 7) % remplissage.length], type: 'normale' });
 }
 
 export const niveaux: Niveau[] = [
@@ -151,7 +151,7 @@ export const niveaux: Niveau[] = [
   {
     numero: 2,
     titre: 'Le focus a disparu',
-    histoire: 'Catastrophe ! Pendant le week-end, quelqu\'un a ajouté « outline: none » dans la feuille de style. Le focus est devenu invisible. Retrouvez quand même la machine à café.',
+    histoire: 'Catastrophe ! Pendant le week-end, quelqu\'un a ajouté « outline: none » dans la feuille de style. Le focus est devenu invisible. Retrouvez quand même la machine à café.',
     focus: 'aucun',
     lueurDepart: true,
     tuiles: tuiles(
@@ -201,22 +201,22 @@ export const niveaux: Niveau[] = [
   {
     numero: 5,
     titre: 'Réunion de crise',
-    histoire: 'Encore plus de réunions surprises, toujours sans focus visible. La machine à café est tout au fond, juste après le thé. Ne vous trompez pas de boisson.',
+    histoire: 'Encore plus de réunions surprises, toujours sans focus visible. La machine à café est tout au fond, juste après le thé. Si vous vous trompez de boisson, retour au départ.',
     focus: 'aucun',
     tuiles: tuiles(
       ['vous', 'corbeille', 'reunion', 'imprimante', 'cactus', 'reunion', 'beignet', 'classeur', 'courriel', 'telephone', 'croissant', 'reunion', 'the', 'cafe'],
-      { 2: { type: 'saute', tabindex: -1 }, 5: { type: 'saute', tabindex: -1 }, 11: { type: 'saute', tabindex: -1 }, 13: { type: 'arrivee' } },
+      { 2: { type: 'saute', tabindex: -1 }, 5: { type: 'saute', tabindex: -1 }, 11: { type: 'saute', tabindex: -1 }, 12: { type: 'leurre' }, 13: { type: 'arrivee' } },
     ),
     corrige: {
       probleme: 'Même piège qu\'au niveau 4, en pire : plus d\'éléments sautés, et un leurre juste avant l\'arrivée.',
-      correction: 'Dans une interface réelle, ces sauts arrivent avec des composants « maison » (div cliquables, icônes) ou des bibliothèques mal configurées. Tester chaque écran au clavier seul.',
+      correction: 'Dans une interface réelle, ces sauts arrivent avec des composants « maison » (div cliquables, icônes) ou des bibliothèques mal configurées. Tester chaque écran au clavier seul.',
       reference: 'RGAA 7.3, support p.102',
     },
   },
   {
     numero: 6,
     titre: 'L\'open space réorganisé',
-    histoire: 'Pendant la nuit, l\'open space a été réorganisé avec la propriété CSS « order ». À l\'écran, tout a changé de place. Dans le code, rien n\'a bougé. Le focus est revenu, suivez-le.',
+    histoire: 'Pendant la nuit, l\'open space a été réorganisé avec la propriété CSS « order ». À l\'écran, tout a changé de place. Dans le code, rien n\'a bougé. Le focus est revenu, suivez-le.',
     focus: 'visible',
     tuiles: tuiles(
       ['vous', 'telephone', 'croissant', 'classeur', 'trombone', 'cactus', 'graphique', 'imprimante', 'courriel', 'prise', 'beignet', 'corbeille', 'ordinateur', 'cafe'],
@@ -228,7 +228,7 @@ export const niveaux: Niveau[] = [
     corrige: {
       probleme: 'L\'ordre visuel ne correspond plus à l\'ordre du code. Le focus saute d\'un coin à l\'autre de l\'écran : on perd le fil.',
       code: '.tuile:nth-child(2) { order: 11; }\n.tuile:nth-child(14) { order: 2; }',
-      correction: 'Garder l\'ordre visuel identique à l\'ordre du code source. Attention à order, flex-direction: row-reverse, au placement en grille et aux positions absolues.',
+      correction: 'Garder l\'ordre visuel identique à l\'ordre du code source. Attention à order, flex-direction: row-reverse, au placement en grille et aux positions absolues. Même effet avec un tabindex supérieur à 0 : l\'élément passe avant tous les autres. À ne jamais utiliser.',
       reference: 'RGAA 12.8, support p.102',
     },
   },
@@ -251,7 +251,7 @@ export const niveaux: Niveau[] = [
   {
     numero: 8,
     titre: 'Focus en sourdine',
-    histoire: 'Bonne nouvelle : le focus est revenu ! Mauvaise nouvelle : le design system l\'a voulu « discret ». Gris foncé sur gris foncé. Plissez les yeux.',
+    histoire: 'Bonne nouvelle : le focus est revenu ! Mauvaise nouvelle : le design system l\'a voulu « discret ». Gris sur gris. Plissez les yeux.',
     focus: 'faible',
     tuiles: tuiles(
       ['vous', 'beignet', 'courriel', 'cactus', 'telephone', 'trombone', 'graphique', 'imprimante', 'croissant', 'cafe', 'classeur', 'corbeille', 'prise', 'ordinateur'],
@@ -259,7 +259,7 @@ export const niveaux: Niveau[] = [
     ),
     corrige: {
       probleme: 'Le focus existe, mais son contraste avec le fond est d\'environ 1,2:1. Au vidéoprojecteur, en plein soleil ou avec une basse vision, il est invisible.',
-      code: '.tuile:focus {\n  border-color: #34646f; /* sur #2c5560 */\n}',
+      code: '.tuile:focus {\n  border-color: #34646f; /* sur une bordure #2c5560 */\n}',
       correction: 'Un indicateur de focus contrasté à 3:1 minimum avec ce qui l\'entoure, 4,5:1 c\'est mieux. Épaisseur d\'au moins 2 px.',
       codeCorrige: '.tuile:focus-visible {\n  outline: 3px solid #ffd23f;\n  outline-offset: 3px;\n}',
       reference: 'RGAA 3.3 et 10.7, WCAG 1.4.11, support p.95',
@@ -285,69 +285,71 @@ export const niveaux: Niveau[] = [
   },
   {
     numero: 10,
-    titre: 'Les priorités du manager',
-    histoire: 'Le manager a mis ses dossiers en tabindex positif : ils passent avant tout le monde. Même la machine à café, pourtant juste à côté de vous, est devenue prioritaire. Indice : essayez de reculer.',
-    focus: 'visible',
-    tuiles: tuiles(
-      ['vous', 'cafe', 'dossier', 'imprimante', 'cactus', 'dossier', 'courriel', 'trombone', 'classeur', 'telephone', 'beignet', 'croissant', 'graphique', 'corbeille'],
-      { 1: { type: 'arrivee', tabindex: 3 }, 2: { type: 'prioritaire', tabindex: 1 }, 5: { type: 'prioritaire', tabindex: 2 } },
-    ),
-    corrige: {
-      probleme: 'Les éléments avec un tabindex positif passent avant tous les autres éléments de la page, quel que soit leur emplacement. L\'ordre de tabulation devient incompréhensible.',
-      code: '<button tabindex="3">Machine à café</button>',
-      correction: 'Ne jamais utiliser de tabindex supérieur à 0. Pour changer l\'ordre de tabulation, on change l\'ordre du code.',
-      codeCorrige: '<button>Machine à café</button>',
-      reference: 'RGAA 12.8, support p.102',
-    },
-  },
-  {
-    numero: 11,
     titre: 'Mise à jour obligatoire',
     histoire: 'Votre ordinateur veut absolument se mettre à jour : une fenêtre surgit dès que vous passez devant lui. Une touche universelle permet de fermer les fenêtres.',
     focus: 'visible',
     modale: {
       titre: 'Mise à jour obligatoire',
       texte: 'Votre ordinateur doit redémarrer pour installer 47 mises à jour. Cela ne prendra que 3 heures.',
+      fauxLiens: [
+        'Voir le détail des 47 mises à jour',
+        'Lire les conditions d\'utilisation (312 pages)',
+        'Pourquoi cette fenêtre ?',
+        'Fermer les autres fenêtres',
+        'Découvrir la version Premium',
+        'Donner votre avis sur cette mise à jour',
+        'S\'abonner aux nouvelles de l\'éditeur',
+        'Contacter le support (réponse sous 12 jours)',
+        'Politique de confidentialité',
+      ],
     },
     tuiles: tuiles(
       ['vous', 'trombone', 'courriel', 'cactus', 'classeur', 'ordinateur', 'telephone', 'beignet', 'imprimante', 'cafe', 'croissant', 'graphique', 'prise', 'corbeille'],
       { 5: { type: 'modale' }, 9: { type: 'arrivee' } },
     ),
     corrige: {
-      probleme: 'Une fenêtre s\'ouvre à la simple prise de focus : c\'est un changement de contexte que l\'utilisateur n\'a pas demandé.',
-      correction: 'Ouvrir une modale seulement sur action (clic, Entrée). Une modale accessible : focus placé dedans et gardé tant qu\'elle est ouverte, fermeture par Échap et par un bouton visible, retour du focus sur l\'élément d\'origine. L\'élément HTML dialog avec showModal() fait presque tout.',
+      probleme: 'Une fenêtre s\'ouvre à la simple prise de focus : un changement de contexte que personne n\'a demandé. Et le bouton qui la ferme arrive en tout dernier, après neuf liens inutiles.',
+      correction: 'Ouvrir une modale seulement sur action (clic, Entrée). Une modale accessible : focus placé dedans et gardé tant qu\'elle est ouverte, fermeture par Échap et par un bouton visible, facile à atteindre, retour du focus sur l\'élément d\'origine. L\'élément HTML dialog avec showModal() fait presque tout.',
       codeCorrige: 'bouton.addEventListener(\'click\', () => {\n  dialogue.showModal();\n});',
       reference: 'RGAA 7.4 et 12.9, support p.106',
     },
   },
   {
-    numero: 12,
+    numero: 11,
     titre: 'Le siège social',
-    histoire: 'Bienvenue au siège social : 60 bureaux à traverser avant la cafétéria. Heureusement, les habitués connaissent un raccourci. Appuyez une seule fois sur Tab pour le découvrir.',
+    histoire: 'Bienvenue au siège social : 60 bureaux, et la machine à café est rangée quelque part dans un menu. Heureusement, les habitués connaissent un raccourci. Appuyez une seule fois sur Tab pour le découvrir.',
     focus: 'visible',
     grille: 'geante',
-    evitement: 'Aller directement à la cafétéria',
-    tuiles: grilleGeante(),
+    evitement: 'Aller directement à la machine à café',
+    tuiles: longueGrille(60, { 30: { objet: 'menu', type: 'menu' } }),
+    menu: {
+      titre: 'Menu du siège social',
+      tuiles: [
+        ...(['calendrier', 'telephone', 'graphique', 'imprimante', 'cle', 'colis', 'casque', 'journal', 'corbeille', 'the'] as CleObjet[])
+          .map((objet): Tuile => ({ objet, type: 'normale' })),
+        { objet: 'cafe', type: 'arrivee' },
+      ],
+    },
     corrige: {
-      probleme: 'Sans lien d\'évitement, il faut traverser tout le menu et tous les contenus à chaque page. Ici, le lien caché apparaît à la première tabulation.',
+      probleme: 'Sans lien d\'évitement, il faut traverser 30 cases, ouvrir le menu, puis passer encore 10 entrées. Et sur un vrai site, on recommence à chaque page. Ici, le lien caché apparaît à la première tabulation.',
       correction: 'Un lien d\'évitement vers le contenu principal en tout début de page, visible au moins à la prise de focus. Bonus UX : des liens personnalisés au contexte de la page.',
       codeCorrige: '<a href="#contenu" class="evitement">\n  Aller au contenu\n</a>',
       reference: 'RGAA 12.7, support p.60 à 62',
     },
   },
   {
-    numero: 13,
+    numero: 12,
     titre: 'Enfin le café',
-    histoire: 'Dernière ligne droite. Pas de piège, promis. Ce café, vous l\'avez bien mérité.',
+    histoire: 'Dernière ligne droite. Pas de piège, promis. Juste 100 cases, et le café tout au bout.',
     focus: 'visible',
-    tuiles: tuiles(
-      ['vous', 'ballon', 'gateau', 'trophee', 'croissant', 'beignet', 'biscuit', 'pomme', 'eau', 'the', 'cafe', 'cible', 'memo', 'ampoule'],
-      { 10: { type: 'arrivee' } },
-    ),
+    grille: 'geante',
+    evitementLecteur: 'Aller directement à la machine à café, sans parcourir les 98 cases',
+    tuiles: longueGrille(100, { 99: { objet: 'cafe', type: 'arrivee' } }),
     corrige: {
-      probleme: 'Aucun piège. Vous avez traversé presque tous les obstacles clavier qu\'on croise sur le web.',
-      correction: 'Testez vos propres écrans de la même façon : débranchez la souris et faites le parcours principal au clavier.',
-      reference: 'Support p.102',
+      probleme: 'Aucun élément n\'est cassé, mais il y en a trop. C\'est le quotidien au clavier sur une page très chargée : tout est accessible, et pourtant épuisant.',
+      correction: 'Proposer un raccourci juste avant la longue liste. L\'option « raccourci pour lecteurs d\'écran » du jeu en montre un, masqué à l\'écran mais vocalisé. Encore mieux : le rendre visible à la prise de focus, car les personnes voyantes qui naviguent au clavier en ont autant besoin.',
+      codeCorrige: '<a href="#arrivee" class="sr-only">\n  Aller directement à l\'arrivée\n</a>',
+      reference: 'RGAA 12.7, support p.60 à 62 et p.102',
     },
   },
 ];

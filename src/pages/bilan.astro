@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { bilan } from '../data/bilan';
+---
+<Base title="Avancement du projet">
+  <div class="conteneur page">
+    <h1>Avancement du projet</h1>
+    <h2>Ce qui marche aujourd'hui</h2>
+    <dl class="suivi">{bilan.pret.map(([t, d, u]) => <div><dt><a href={u}>{t}</a></dt><dd>{d}</dd></div>)}</dl>
+    <h2>En attente d'une décision ou d'un contenu</h2>
+    <dl class="suivi">{bilan.attente.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <h2>Plus tard</h2>
+    <dl class="suivi">{bilan.apres.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </div>
+</Base>
+<style>
+  .suivi { margin: 0; }
+  .suivi > div { display: grid; gap: var(--e-1) var(--e-4); padding: var(--e-3) 0; border-top: 1px solid var(--bordure); }
+  .suivi dt { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+  .suivi dd { margin: 0; }
+  @media (min-width: 48rem) { .suivi > div { grid-template-columns: 1fr 1.6fr; } }
+</style>

@@ -12,6 +12,7 @@ import { niveaux } from '../../data/focus';
   </p>
   <p>
     <a class="bouton" href="/focus/1/" id="rejouer">Rejouer depuis le niveau 1</a>
+    <a class="bouton bouton--signal" href="/rejoindre/" id="retour-session" hidden>Revenir à la session</a>
   </p>
 
   <section class="corriges" aria-labelledby="titre-corriges">
@@ -81,23 +82,17 @@ import { niveaux } from '../../data/focus';
   totalEl.textContent = joues
     ? `Temps total : ${formater(total)} (${joues} niveau${joues > 1 ? 'x' : ''} joué${joues > 1 ? 's' : ''}).`
     : 'Aucun temps enregistré pour cette partie.';
+  if (sessionStorage.getItem('af-participant')) document.getElementById('retour-session')!.hidden = false;
   document.getElementById('rejouer')?.addEventListener('click', () => sessionStorage.removeItem('af-focus-temps'));
 </script>
 
 <style>
-  .fin-titre { font-size: 2.5rem; margin-bottom: 0; }
-  .fin-sous-titre { font-size: 1.25rem; color: #ffd23f; }
-  .fin-total { font-size: 1.375rem; font-weight: 700; font-family: var(--police-mono); }
-  .fin-message { margin-inline: auto; }
-  .corriges { text-align: left; margin-top: var(--e-5); }
-  .temps { margin-bottom: var(--e-4); color: #f2f6f7; }
-  .temps caption { color: #f2f6f7; }
-  .temps th { background: #17353c; color: #f2f6f7; }
-  .temps th, .temps td { border-bottom-color: #2c5560; }
-  .corriges details { background: #10292f; border-color: #2c5560; color: #f2f6f7; }
-  .corriges details[open] summary { border-bottom-color: #2c5560; }
-  .reference { color: #c9d9dc; font-size: 0.95rem; }
-  .corriges code { background: #17353c; color: #f2f6f7; }
-  .corriges pre { background: #061418; border: 1px solid #2c5560; }
-  .corriges pre code { background: none; }
+  .fin-titre { margin-bottom: 0; }
+  .fin-sous-titre { font-size: 1.375rem; }
+  .fin-total { width: fit-content; max-width: none; margin-inline: auto; padding: var(--e-2) var(--e-4); font-size: 1.5rem; font-weight: 800; color: #00252d; background: var(--jaune); border-radius: var(--rayon); }
+  .fin-message, .fin-sous-titre { margin-inline: auto; }
+  .corriges { max-width: 60rem; margin: var(--e-5) auto 0; text-align: left; }
+  @media (max-width: 30rem) { .temps th, .temps td { padding-inline: var(--e-1); } }
+  .temps { margin-bottom: var(--e-4); background: var(--surface); }
+  .reference { color: var(--texte-doux); }
 </style>

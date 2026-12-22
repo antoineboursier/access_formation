@@ -1,10 +1,27 @@
 ---
-/** Forme signature de la charte : arche pétrole et disque rouge. Décorative. */
-interface Props { taille?: number }
-const { taille = 36 } = Astro.props;
+/** Logo de la marque en cours. Sans logo fourni, le nom de l'organisme est écrit en toutes lettres. */
+interface Props { sombre?: boolean; hauteur?: number }
+const { sombre = false, hauteur = 34 } = Astro.props;
 ---
-<svg width={taille} height={taille} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-  <rect width="40" height="40" rx="8" fill="#ffffff" />
-  <path d="M30 6v16a10 10 0 0 1-20 0" fill="none" stroke="#003a46" stroke-width="6" stroke-linecap="butt" />
-  <circle cx="14" cy="15" r="6" fill="#de171f" />
-</svg>
+<span class="logo-marque" data-logo-marque data-sombre={sombre ? '' : undefined} style={`--h:${hauteur}px`}>
+  <img src={sombre ? '/marque/urbilog-blanc.svg' : '/marque/urbilog.svg'} alt="Urbilog" height={hauteur} width={Math.round(hauteur * 424 / 134)} />
+</span>
+<script is:inline>
+  (function () {
+    var el = document.currentScript.previousElementSibling;
+    try {
+      var m = JSON.parse(localStorage.getItem('af-marque') || 'null');
+      if (!m || m.id === 'urbilog') return;
+      el.textContent = '';
+      if (m.logo) {
+        var i = document.createElement('img'); i.src = m.logo; i.alt = m.nom; i.className = 'logo-marque__plaque'; el.appendChild(i);
+      } else if (m.nom !== 'Access Formation') { el.textContent = m.nom; }
+    } catch (e) {}
+  })();
+</script>
+<style is:global>
+  .logo-marque { display: inline-flex; align-items: center; font-weight: 800; }
+  .logo-marque:empty { display: none; }
+  .logo-marque img { display: block; height: var(--h); width: auto; max-width: 12rem; }
+  .logo-marque .logo-marque__plaque { padding: 0.25rem; background: #fff; border-radius: 0.35rem; }
+</style>

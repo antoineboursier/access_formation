@@ -1,6 +1,6 @@
 /**
  * Diaporama de démonstration du module (prototype).
- * Contenus repris et résumés du chapitre « Structurer l'information » de la formation.
+ * Contenus repris et résumés du chapitre « Structurer l'information » de la formation.
  */
 import type { Diaporama } from '../../diaporama/types';
 
@@ -116,7 +116,7 @@ export const demo: Diaporama = {
           src: '/diaporama/demo.mp4',
           sousTitres: '/diaporama/demo.vtt',
           titre: 'Vidéo de démonstration, 9 secondes',
-          transcription: 'Son léger et continu. Texte à l\'écran : « Vidéo de démonstration », puis « Les sous-titres sont activables », puis « La transcription est sous la vidéo ».',
+          transcription: 'Son léger et continu. Texte à l\'écran : « Vidéo de démonstration », puis « Les sous-titres sont activables », puis « La transcription est sous la vidéo ».',
         },
       ],
       notes: 'La vidéo ne démarre jamais seule. Espace ou Entrée sur le lecteur pour lancer.',

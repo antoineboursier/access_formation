@@ -1,6 +1,8 @@
 # Jeu de focus clavier
 
-Fiche de conception. Statut : **analyse faite, thème à choisir** (22/12/2026).
+Fiche de conception. Statut : **réalisé, 12 niveaux** (22/12/2026). La suite de cette fiche garde l'analyse et la proposition de départ (13 niveaux).
+
+Changements après essai par l'utilisateur : niveau des `tabindex` positifs supprimé (redondant), chronomètre général cumulé, thé du niveau 5 qui renvoie au départ, erreur presque invisible au niveau 8, faux liens dans la mise à jour (niveau 10), menu burger de dix entrées au siège social (niveau 11), cent cases au niveau 12 avec un raccourci réservé aux lecteurs d'écran (option de la page d'accueil du jeu).
 
 ## Pourquoi
 

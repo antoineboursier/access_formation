@@ -9,7 +9,7 @@ Un Linktree serait une liste de liens sortants. Le besoin est différent : des o
 Proposition :
 
 - **Accueil** : présentation courte et accès par thème, dans l'ordre du plan de formation (Introduction, Structurer l'information, Présenter l'information, Quiz).
-- **Une page par outil**, avec une URL courte facile à taper ou à scanner en salle (`/focus`, `/panier`, `/typo`, `/contraste`).
+- **Une page par outil**, avec une URL courte facile à taper ou à scanner en salle (`/focus`, `/typo`, `/simulateur`).
 - Chaque page d'outil suit le même gabarit : bandeau TP, objectif, durée, consigne, l'outil lui-même, corrigé dépliable, critères RGAA liés, renvoi à la page du support.
 - **Page formateur** : déroulé complet avec liens, QR codes et corrigés.
 - Plan du site + recherche simple : deux moyens de navigation (critère 12.1).
@@ -38,24 +38,39 @@ Alternatives écartées :
 - HTML/CSS/JS sans outil : simple, mais duplication des gabarits dès 10 pages.
 - Next.js : plus lourd, envoie du JavaScript partout, inutile pour un site majoritairement statique.
 
-## Arborescence prévue
+## Arborescence
 
 ```
-access_formation/
-├─ CLAUDE.md              instructions pour l'assistant
-├─ README.md
-├─ docs/                  documentation du projet (journal, charte, règles, idées...)
-├─ formations/            PDF sources, ignorés par git (droits réservés)
-├─ public/                fichiers statiques (polices libres, images, favicon)
-├─ src/
-│  ├─ components/         composants partagés (en-tête, carte d'outil, bascule avant/après...)
-│  ├─ layouts/            gabarits de page (base, page outil, page démo "mauvaise")
-│  ├─ content/outils/     une fiche Markdown par outil
-│  ├─ pages/              routes du site
-│  ├─ scripts/            logique des jeux et outils (TypeScript)
-│  └─ styles/             jetons de la charte, styles globaux
-└─ tests/                 tests Playwright + axe
+src/
+├─ pages/          une page par outil, plus session, rejoindre, ecran, bilan
+├─ layouts/        Base (site), Outil (exercice), Jeu (jeu de focus)
+├─ components/     Logo, Amorce (préférences avant rendu), ListeOutils, BandeauSession...
+├─ data/           contenus : outils, niveaux, quiz, diaporamas, déroulé, avancement
+├─ session/        moteur de la formation en direct (voir ci-dessous)
+├─ scripts/        logique de chaque page
+└─ styles/         global (jetons), session, diaporama, simulations
+tests/             toute la chaîne de formation, et axe sur chaque page
+docs/              documentation du projet
+formations/        PDF sources, ignorés par git (droits réservés)
 ```
+
+## Le moteur de session (`src/session/`)
+
+| Fichier | Rôle |
+|---|---|
+| `magasin.ts` | Lire, écrire, écouter la session. **Le seul fichier à remplacer pour passer à Supabase** |
+| `types.ts` | Forme des données |
+| `marque.ts` | Marques, contrôle du contraste |
+| `bilan.ts` | Lecture des résultats, source unique pour l'écran, les mails, l'Excel et les PDF |
+| `fictifs.ts` | Personnes fictives et session de démonstration |
+| `suivi.ts` | Remonte les scores des jeux dans la session |
+| `courriel.ts`, `xlsx.ts`, `documents.ts` | Mails, Excel, PDF balisés, kit zip |
+
+Aujourd'hui, la session vit dans le `localStorage` : les onglets d'un même navigateur se synchronisent entre eux. L'identité d'une personne est dans le `sessionStorage` : un onglet = une personne.
+
+## Commandes
+
+`npm run dev`, `npm run build`, `npm run check` (types), `npm test` (après un build, avec Chrome installé), `npm run pdf` (support en PDF).
 
 ## Décisions
 
@@ -64,3 +79,5 @@ access_formation/
 | 22/12/2026 | Site « atelier » avec une page par outil et URL courtes | Validé |
 | 22/12/2026 | Astro + TypeScript + CSS natif, déployé sur Vercel | Validé |
 | 22/12/2026 | PDF de formation déplacés dans `formations/` et ignorés par git (le dépôt GitHub est public) | Validé, fait |
+| 22/12/2026 | Toute la chaîne de formation en version locale d'abord, derrière un magasin remplaçable | Fait |
+| 22/12/2026 | Documents fabriqués dans le navigateur (pdfkit, fflate), sans serveur | Fait |

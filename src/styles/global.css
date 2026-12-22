@@ -1,68 +1,108 @@
 /* ==========================================================================
    Access Formation - styles globaux
-   Jetons issus de docs/CHARTE.md (contrastes vérifiés).
+   Charte « le sol podotactile », voir docs/CHARTE.md (contrastes vérifiés).
    ========================================================================== */
 
-:root {
-  /* Charte */
-  --petrole: #003a46;
-  --rouge: #de171f;          /* décor uniquement */
-  --rouge-texte: #a8101a;    /* 7,22:1 sur lavande */
-  --terracotta: #a8462d;     /* fond TP, texte blanc 5,87:1 */
-  --gris: #4a5c60;           /* texte secondaire, 6,65:1 sur lavande */
-  --glacier: #77aeb9;        /* décor, ou texte sur pétrole (5,04:1) */
-  --lavande: #faf8fc;
-  --creme: #f8f6f1;
-  --blanc: #ffffff;
-  --gris-clair: #eeeeee;
-  --vert-ok: #146b3a;        /* 6,9:1 sur blanc */
+@import '@fontsource-variable/atkinson-hyperlegible-next';
 
-  /* Rôles */
+/* --------------------------------------------------------------------------
+   1. Marque : les seules valeurs à changer pour refloquer toute la chaîne.
+      Remplacées à la volée par src/scripts/marque.ts (marque de la session).
+   -------------------------------------------------------------------------- */
+:root {
+  --petrole: #003a46;        /* couleur principale, porte du texte blanc */
+  --petrole-vif: color-mix(in srgb, var(--petrole) 86%, #ffffff); /* survol */
+  --rouge: #d83629;          /* disque du logo : décor uniquement */
+  --terracotta: #a8462d;     /* travaux pratiques, texte blanc 5,87:1 */
+  --glacier: #77aeb9;        /* décor, ou texte sur pétrole 5,04:1 */
+  --lavande: #faf8fc;
+  --jaune: #ffc93c;          /* sol podotactile : 8,2:1 sur pétrole */
+}
+
+/* --------------------------------------------------------------------------
+   2. Rôles : ambiance claire (défaut)
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --blanc: #ffffff;
+  --gris: #4a5c60;
+  --gris-clair: #e9eef0;
+  --creme: #f8f6f1;
+  --rouge-texte: #a8101a;    /* 7,2:1 sur lavande */
+  --vert-ok: #146b3a;        /* 6,9:1 sur blanc */
   --fond: var(--lavande);
+  --surface: var(--blanc);
   --texte: var(--petrole);
   --texte-doux: var(--gris);
-  --lien: var(--petrole);
-  --bordure: #8a9a9d;        /* 3:1 sur lavande, pour les contours d'interface */
+  --lien: var(--texte);
+  --tp-texte: #96391f;
+  --bordure: #718588;        /* 3,7:1 sur lavande */
+  --trait: var(--petrole);
+  --action: var(--petrole);
+  --action-survol: var(--petrole-vif);
+  --action-texte: var(--blanc);
 
-  /* Typographie */
-  --police-texte: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  --police-titre: Tahoma, Verdana, "Segoe UI", sans-serif;
-  --police-mono: Consolas, "Courier New", monospace;
+  /* Typographie : Atkinson Hyperlegible Next, dessinée pour la basse vision,
+     hébergée ici. Elle réussit tous les critères de notre testeur de typo. */
+  --police-texte: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --police-titre: var(--police-texte);
+  --police-mono: Consolas, 'Courier New', monospace;
   --interligne: 1.6;
 
-  /* Espacements */
   --e-1: 0.25rem;
   --e-2: 0.5rem;
   --e-3: 1rem;
   --e-4: 1.5rem;
   --e-5: 2rem;
   --e-6: 3rem;
-  --rayon: 0.5rem;
-  --largeur-max: 72rem;
+  --e-7: 5rem;
+  --rayon: 0.75rem;
+  --largeur-max: 76rem;
 
-  /* Focus : pétrole + halo blanc sur fond clair */
   --focus-couleur: var(--petrole);
-  --focus-halo: var(--blanc);
+  --focus-halo: var(--jaune);
+
+  /* Textures du sol podotactile. Toujours ton sur ton : jamais sous 4,5:1 pour le texte. */
+  --relief: color-mix(in srgb, currentColor 11%, transparent);
+  --tex-plots: radial-gradient(circle, var(--relief) 0 34%, transparent 36%);
+  --tex-guides: linear-gradient(90deg, transparent 0 18%, var(--relief) 18% 82%, transparent 82%);
+  --tex-trame: repeating-linear-gradient(135deg, var(--relief) 0 0.2rem, transparent 0.2rem 0.8rem);
 }
 
-/* Sélecteur d'affichage (style switcher, support p.142) */
-:root[data-contraste="renforce"] {
-  --fond: var(--blanc);
-  --texte: #000000;
-  --texte-doux: #1f2a2c;
-  --bordure: #000000;
+/* Ambiance nuit : pas une inversion, un autre éclairage de la même charte */
+:root[data-ambiance='nuit'] {
+  color-scheme: dark;
+  --fond: color-mix(in srgb, var(--petrole) 58%, #00080a);
+  --surface: color-mix(in srgb, var(--petrole) 88%, #ffffff);
+  --texte: #f4f9fa;
+  --texte-doux: #c3d8dc;
+  --gris-clair: color-mix(in srgb, var(--petrole) 78%, #ffffff);
+  --rouge-texte: #ffc2b8;
+  --vert-ok: #a5ebbf;
+  --tp-texte: #ffc4b0;
+  --bordure: #93b4bb;
+  --trait: var(--glacier);
+  --action: var(--jaune);
+  --action-survol: #ffdb7d;
+  --action-texte: #002029;
+  --focus-couleur: var(--jaune);
+  --focus-halo: #00161b;
 }
-:root[data-interligne="large"] {
-  --interligne: 2;
+
+/* Sélecteur d'affichage (support p.142) */
+:root[data-textures='off'] { --tex-plots: none; --tex-guides: none; --tex-trame: none; }
+:root[data-contraste='renforce'] {
+  --tex-plots: none; --tex-guides: none; --tex-trame: none;
+  --fond: #ffffff; --surface: #ffffff; --texte: #000000; --texte-doux: #1f2a2c;
+  --bordure: #000000; --trait: #000000; --gris-clair: #eeeeee;
 }
-:root[data-police="lisible"] {
-  --police-texte: Verdana, Tahoma, sans-serif;
-  --police-titre: Verdana, Tahoma, sans-serif;
+:root[data-contraste='renforce'][data-ambiance='nuit'] {
+  --fond: #000000; --surface: #000000; --texte: #ffffff; --texte-doux: #ffffff;
+  --bordure: #ffffff; --trait: #ffffff; --gris-clair: #1c1c1c;
 }
-:root[data-police="lisible"] body {
-  letter-spacing: 0.03em;
-  word-spacing: 0.1em;
-}
+:root[data-interligne='large'] { --interligne: 2; }
+:root[data-police='lisible'] { --police-texte: Verdana, Tahoma, sans-serif; }
+:root[data-police='lisible'] body { letter-spacing: 0.03em; word-spacing: 0.1em; }
 
 /* Arrêt des animations : préférence système OU choix sur le site */
 @media (prefers-reduced-motion: reduce) {
@@ -109,12 +149,14 @@ main { flex: 1; }
 
 h1, h2, h3, h4 {
   font-family: var(--police-titre);
-  font-weight: 700;
-  line-height: 1.25;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   margin: var(--e-5) 0 var(--e-3);
 }
-h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); margin-top: var(--e-4); }
-h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); }
+h1 { font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem); margin-top: var(--e-4); }
+h2 { font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.5rem); margin-top: var(--e-6); }
 h3 { font-size: 1.375rem; }
 h4 { font-size: 1.125rem; }
 
@@ -134,9 +176,10 @@ a:hover { text-decoration-thickness: 0.2em; }
 code, kbd, pre { font-family: var(--police-mono); font-size: 0.95em; }
 code {
   background: var(--gris-clair);
-  color: var(--petrole);
+  color: var(--texte);
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
+  overflow-wrap: anywhere;
 }
 pre {
   background: #102a30;
@@ -197,6 +240,10 @@ th { background: var(--gris-clair); }
   border: 0 !important;
 }
 
+/* Titres de page simples */
+.page { padding-top: var(--e-4); }
+.chapeau { font-size: 1.375rem; max-width: 62ch; }
+
 .conteneur {
   width: 100%;
   max-width: var(--largeur-max);
@@ -208,6 +255,23 @@ th { background: var(--gris-clair); }
 }
 
 .texte-doux { color: var(--texte-doux); }
+
+/* Bande de guidage : la signature du site, sous l'en-tête et en séparation */
+.guidage {
+  height: 0.9rem;
+  color: #6b4a00;
+  background: linear-gradient(currentColor 0 0) 0 25% / 100% 0.12rem no-repeat, linear-gradient(currentColor 0 0) 0 75% / 100% 0.12rem no-repeat, var(--jaune);
+}
+:root[data-textures='off'] .guidage { background: var(--jaune); }
+
+/* Surfaces texturées */
+.plots { background-image: var(--tex-plots); background-size: 1.75rem 1.75rem; }
+.guides { background-image: var(--tex-guides); background-size: 1.4rem 100%; }
+.trame { background-image: var(--tex-trame); }
+
+::selection { color: #00252d; background: var(--jaune); }
+html { scrollbar-color: var(--bordure) var(--fond); }
+input, textarea { caret-color: var(--rouge-texte); }
 
 /* Boutons */
 /* L'attribut hidden l'emporte toujours sur les display des composants */
@@ -225,21 +289,25 @@ th { background: var(--gris-clair); }
   font-weight: 700;
   line-height: 1.3;
   text-decoration: none;
-  color: var(--blanc);
-  background: var(--petrole);
-  border: 2px solid var(--petrole);
+  color: var(--action-texte);
+  background: var(--action);
+  border: 2px solid var(--action);
   border-radius: var(--rayon);
   cursor: pointer;
 }
-.bouton:hover { background: #00525f; border-color: #00525f; text-decoration: underline; }
-.bouton--secondaire { color: var(--petrole); background: var(--blanc); }
-.bouton--secondaire:hover { background: var(--gris-clair); border-color: var(--petrole); }
-.bouton[aria-pressed="true"] { background: var(--petrole); color: var(--blanc); }
+.bouton:hover { background: var(--action-survol); border-color: var(--action-survol); text-decoration: underline; }
+.bouton:active { transform: translateY(1px); }
+.bouton:disabled { color: var(--texte-doux); background: var(--gris-clair); border: 2px dashed var(--bordure); cursor: not-allowed; text-decoration: none; }
+.bouton--signal { color: #00252d; background: var(--jaune); border-color: var(--jaune); }
+.bouton--signal:hover { color: #00252d; background: #ffdb7d; border-color: #ffdb7d; }
+.bouton--secondaire { color: var(--texte); background: var(--surface); border-color: var(--trait); }
+.bouton--secondaire:hover { background: var(--gris-clair); border-color: var(--trait); }
+.bouton[aria-pressed="true"] { background: var(--action); color: var(--action-texte); }
 .bouton--secondaire[aria-pressed="true"]::before { content: "✓ "; }
 
 /* Encadrés */
 .encadre {
-  background: var(--blanc);
+  background: var(--surface);
   border: 2px solid var(--bordure);
   border-radius: var(--rayon);
   padding: var(--e-3) var(--e-4);
@@ -249,7 +317,7 @@ th { background: var(--gris-clair); }
 .encadre--critere { background: var(--gris-clair); border-color: transparent; }
 .encadre--alerte {
   border-color: var(--rouge-texte);
-  border-left-width: 0.5rem;
+  background-image: var(--tex-trame);
 }
 .encadre--consigne {
   border-style: dashed;
@@ -258,9 +326,19 @@ th { background: var(--gris-clair); }
 
 /* Bandeau TP (pages terracotta du support) */
 .bandeau-tp {
+  position: relative;
   background: var(--terracotta);
   color: var(--blanc);
-  padding: var(--e-4) 0 var(--e-5);
+  padding: var(--e-4) 0 var(--e-6);
+}
+/* La texture s'efface sous le texte */
+.bandeau-tp::before, .plots-bord::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tex-plots) 0 0 / 1.75rem 1.75rem;
+  mask-image: linear-gradient(90deg, transparent 56%, #000 76%);
+  pointer-events: none;
 }
 .bandeau-tp a { color: var(--blanc); }
 .bandeau-tp h1 { margin-bottom: var(--e-2); }
@@ -269,18 +347,16 @@ th { background: var(--gris-clair); }
   display: inline-block;
   font-family: var(--police-titre);
   font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.15em 0.6em;
+  font-size: 1rem;
+  padding: 0.2em 0.8em;
   border-radius: 1em;
-  background: var(--blanc);
-  color: var(--terracotta);
+  background: var(--etq, #ffffff);
+  color: #7f2f18;
 }
 
 /* Détails / corrigés */
 details {
-  background: var(--blanc);
+  background: var(--surface);
   border: 2px solid var(--bordure);
   border-radius: var(--rayon);
   margin: 0 0 var(--e-3);
@@ -301,7 +377,7 @@ label { font-weight: 700; }
 input[type="text"], input[type="search"], input[type="number"], input[type="email"], select, textarea {
   font: inherit;
   color: var(--texte);
-  background: var(--blanc);
+  background: var(--surface);
   border: 2px solid var(--bordure);
   border-radius: 0.35rem;
   padding: var(--e-2) var(--e-3);
@@ -310,7 +386,7 @@ input[type="text"], input[type="search"], input[type="number"], input[type="emai
 input[type="checkbox"], input[type="radio"] {
   width: 1.4rem;
   height: 1.4rem;
-  accent-color: var(--petrole);
+  accent-color: var(--action);
   margin: 0;
   flex-shrink: 0;
 }
@@ -323,9 +399,11 @@ fieldset {
 legend { font-weight: 700; padding: 0 var(--e-2); }
 .choix {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--e-2);
   padding: var(--e-1) 0;
 }
-.choix label { font-weight: 400; }
+.choix label { flex: 1; font-weight: 400; }
+.choix > .aide { flex-basis: 100%; padding-left: calc(1.4rem + var(--e-2)); }
 .choix .aide { display: block; font-size: 0.95rem; color: var(--texte-doux); }

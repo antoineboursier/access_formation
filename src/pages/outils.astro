@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import ListeOutils from '../components/ListeOutils.astro';
+---
+<Base title="Tous les outils">
+  <div class="conteneur page">
+    <h1>Tous les outils</h1>
+    <p class="chapeau">Chaque outil a une adresse courte, facile à donner à l'oral. Ils marchent seuls, ou lancés depuis une session.</p>
+    <p><a href="/formateurs/">Voir les consignes d'animation et les pages du support</a></p>
+    <h2>Par chapitre de la formation</h2>
+    <ListeOutils />
+  </div>
+</Base>

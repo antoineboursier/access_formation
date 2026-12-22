@@ -46,7 +46,7 @@ function recouvrement(a: Uint8Array, b: Uint8Array): number {
 const similarite = (x: string, y: string, police: string, miroir = false) =>
   recouvrement(masque(x, police), masque(y, police, miroir));
 
-/** Une police est « trouvée » si son rendu diffère des polices de repli. */
+/** Une police est « trouvée » si son rendu diffère des polices de repli. */
 function estDisponible(police: string): boolean {
   const essai = 'mmmmmmmmmlli10OQ';
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -74,7 +74,7 @@ function analyser(police: string): Analyse {
     niveau: pire.s > 0.8 ? 'ko' : pire.s > 0.65 ? 'attention' : 'ok',
     mesure: `${pire.a} et ${pire.b} se recouvrent à ${pourcent(pire.s)}`,
     explication: pire.s > 0.8
-      ? 'Ces caractères sont presque identiques : « Il » ou un mot de passe deviennent illisibles.'
+      ? 'Ces caractères sont presque identiques : « Il » ou un mot de passe deviennent illisibles.'
       : 'Les caractères se distinguent par leur dessin (empattements, crochet, barre).',
   });
 
@@ -98,7 +98,7 @@ function analyser(police: string): Analyse {
     niveau: rnm > 0.8 ? 'ko' : rnm > 0.68 ? 'attention' : 'ok',
     mesure: `recouvrement de ${pourcent(rnm)}`,
     explication: rnm > 0.68
-      ? 'Avec un espacement serré, « rn » peut être lu « m » (« modem » et « modern »).'
+      ? 'Avec un espacement serré, « rn » peut être lu « m » (« modem » et « modern »).'
       : 'L\'espace entre r et n reste visible.',
   });
 
@@ -212,9 +212,9 @@ form.addEventListener('submit', async (e) => {
   } else if (!nom) {
     return erreur('Saisissez le nom d\'une police.', champNom);
   } else if (source === 'google') {
-    if (!(await chargerGoogle(nom))) return erreur(`La police « ${nom} » est introuvable sur Google Fonts. Vérifiez l'orthographe (exemple : Atkinson Hyperlegible).`, champNom);
+    if (!(await chargerGoogle(nom))) return erreur(`La police « ${nom} » est introuvable sur Google Fonts. Vérifiez l'orthographe (exemple : Atkinson Hyperlegible).`, champNom);
   } else if (!estDisponible(nom)) {
-    return erreur(`La police « ${nom} » n'est pas installée sur cet ordinateur. Essayez Google Fonts ou un fichier.`, champNom);
+    return erreur(`La police « ${nom} » n'est pas installée sur cet ordinateur. Essayez Google Fonts ou un fichier.`, champNom);
   }
 
   testee = nom;

@@ -15,7 +15,9 @@ if (plateau) {
   const depart = tuiles.find((t) => t.dataset.type === 'depart')!;
   const annonce = document.querySelector<HTMLElement>('.annonce')!;
   const aideSouris = document.querySelector<HTMLElement>('.aide-souris')!;
-  const chronoEl = plateau.querySelector<HTMLElement>('.score__chrono')!;
+  // Un seul chronomètre pour toute la partie : chaque niveau repart du temps des précédents
+  const chronos = plateau.querySelectorAll<HTMLElement>('.score__chrono');
+  const afficherChrono = (texte: string) => chronos.forEach((c) => { c.textContent = texte; });
 
   /* ---------- Annonces pour les technologies d'assistance ---------- */
   const annoncer = (texte: string) => {
@@ -24,6 +26,11 @@ if (plateau) {
   };
 
   /* ---------- Chronomètre ---------- */
+  let avant = 0;
+  try {
+    const temps: Record<string, number> = JSON.parse(sessionStorage.getItem(CLE_TEMPS) || '{}');
+    for (const n in temps) if (Number(n) < numero) avant += temps[n];
+  } catch { /* stockage indisponible : le chronomètre part de zéro */ }
   let debut = 0;
   let ecoule = 0;
   let enCours = false;
@@ -36,9 +43,10 @@ if (plateau) {
   };
   const tic = () => {
     ecoule = performance.now() - debut;
-    chronoEl.textContent = formater(ecoule);
+    afficherChrono(formater(avant + ecoule));
     if (enCours) frame = requestAnimationFrame(tic);
   };
+  afficherChrono(formater(avant));
   const demarrer = () => {
     if (enCours || ecoule > 0) return;
     enCours = true;
@@ -49,11 +57,11 @@ if (plateau) {
     enCours = false;
     cancelAnimationFrame(frame);
     ecoule = performance.now() - debut;
-    chronoEl.textContent = formater(ecoule);
+    afficherChrono(formater(avant + ecoule));
   };
 
   plateau.addEventListener('focusin', (e) => {
-    if (e.target !== depart && document.hasFocus()) demarrer();
+    if (e.target !== depart) demarrer();
   });
 
   /* ---------- Souris désactivée ---------- */
@@ -70,7 +78,8 @@ if (plateau) {
     arreter();
     tuile.classList.add('est-gagnee');
     try {
-      const temps = JSON.parse(sessionStorage.getItem(CLE_TEMPS) || '{}');
+      // Le niveau 1 ouvre une nouvelle partie
+      const temps = numero === 1 ? {} : JSON.parse(sessionStorage.getItem(CLE_TEMPS) || '{}');
       temps[numero] = Math.round(ecoule);
       sessionStorage.setItem(CLE_TEMPS, JSON.stringify(temps));
     } catch { /* stockage indisponible : on continue sans score */ }
@@ -87,10 +96,44 @@ if (plateau) {
     annoncer('Raté, ce n\'est pas la bonne case.');
   };
 
+  /* ---------- Leurre : retour au départ, bien visible (niveau 5) ---------- */
+  const retour = document.querySelector<HTMLElement>('[data-retour]')!;
+  let finRetour = 0;
+  const renvoyerAuDepart = () => {
+    window.clearTimeout(finRetour);
+    depart.classList.remove('est-retour');
+    void depart.offsetWidth; // relance l'animation
+    depart.classList.add('est-retour');
+    retour.textContent = 'C\'était du thé. Retour au départ !';
+    retour.hidden = false;
+    depart.focus();
+    annoncer('C\'était du thé. Retour au départ.');
+    finRetour = window.setTimeout(() => {
+      depart.classList.remove('est-retour');
+      retour.hidden = true;
+    }, 3500);
+  };
+
+  /* ---------- Menu : remplace la grille, sans changer de page (niveau 11) ---------- */
+  const grillePrincipale = plateau.querySelector<HTMLElement>('[data-grille-principale]')!;
+  const grilleMenu = plateau.querySelector<HTMLElement>('[data-grille-menu]');
+  const ouvrirMenu = () => {
+    if (!grilleMenu) return;
+    grilleMenu.hidden = false;
+    grillePrincipale.hidden = true;
+    grilleMenu.querySelector<HTMLElement>('.tuile')?.focus();
+    annoncer('Menu ouvert. Le chronomètre continue.');
+  };
+
   tuiles.forEach((tuile) => {
     tuile.addEventListener('click', () => {
-      if (tuile.dataset.type === 'arrivee') gagner(tuile);
-      else if (tuile.dataset.type !== 'depart') rater(tuile);
+      switch (tuile.dataset.type) {
+        case 'arrivee': gagner(tuile); break;
+        case 'depart': break;
+        case 'leurre': renvoyerAuDepart(); break;
+        case 'menu': ouvrirMenu(); break;
+        default: rater(tuile);
+      }
     });
   });
 
@@ -107,7 +150,7 @@ if (plateau) {
     apres?.addEventListener('focus', () => tuile.focus());
   });
 
-  /* ---------- Modale ouverte à la prise de focus (niveau 11) ---------- */
+  /* ---------- Modale ouverte à la prise de focus (niveau 10) ---------- */
   const dialogue = document.querySelector<HTMLDialogElement>('dialog.modale');
   const declencheur = tuiles.find((t) => t.dataset.type === 'modale');
   if (dialogue && declencheur) {
@@ -131,6 +174,12 @@ if (plateau) {
       }, 0);
     };
     dialogue.addEventListener('cancel', (e) => { e.preventDefault(); fermer(false); });
+    const message = dialogue.querySelector<HTMLElement>('[data-modale-message]')!;
+    dialogue.querySelectorAll('[data-faux-lien]').forEach((lien) => lien.addEventListener('click', (e) => {
+      e.preventDefault();
+      message.textContent = '';
+      window.setTimeout(() => { message.textContent = 'Perdu : ce lien ne ferme rien du tout.'; }, 50);
+    }));
     dialogue.querySelector('[data-action="plus-tard"]')?.addEventListener('click', () => fermer(false));
     dialogue.querySelector('[data-action="redemarrer"]')?.addEventListener('click', () => fermer(true));
   }
@@ -149,22 +198,22 @@ if (plateau) {
     window.addEventListener('resize', placer);
   }
 
-  /* ---------- Lien d'évitement (niveau 12) ---------- */
-  const evitement = plateau.querySelector<HTMLAnchorElement>('.lien-evitement');
-  if (evitement) {
-    evitement.addEventListener('click', (e) => {
+  /* ---------- Liens d'évitement (niveaux 11 et 12) ---------- */
+  plateau.querySelectorAll<HTMLAnchorElement>('.lien-evitement, .evitement-lecteur').forEach((lien) => {
+    lien.addEventListener('click', (e) => {
       e.preventDefault();
-      const cible = document.querySelector<HTMLElement>(evitement.getAttribute('href')!);
+      const cible = document.querySelector<HTMLElement>(lien.getAttribute('href')!);
+      if (cible && grilleMenu?.contains(cible)) ouvrirMenu();
       cible?.focus();
-      annoncer('Vous êtes à l\'entrée de la cafétéria.');
+      annoncer('Vous êtes devant la machine à café.');
     });
-  }
+  });
 
   /* ---------- Commandes tactiles : simulent Tab, Maj + Tab et Entrée ---------- */
   const ordreTabulation = (): HTMLElement[] => {
     const elements = Array.from(
       plateau.querySelectorAll<HTMLElement>('.tuile, .lien-evitement'),
-    ).filter((el) => el.tabIndex >= 0);
+    ).filter((el) => el.tabIndex >= 0 && el.offsetParent !== null);
     const positifs = elements.filter((el) => el.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex);
     const zeros = elements.filter((el) => el.tabIndex === 0);
     return [...positifs, ...zeros];

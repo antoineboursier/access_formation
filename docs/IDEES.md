@@ -7,7 +7,7 @@ Référence « p.X » = page du support « Concevoir des interfaces web accessib
 
 ## Idées de l'utilisateur
 
-### 1. Interactivité en direct avec les participant·es (plugin Google Slides ou plateforme) - `retenue`
+### 1. Interactivité en direct avec les participant·es (plugin Google Slides ou plateforme) - `faite en version locale`
 
 Pouvoir faire jouer les participant·es en direct pendant la formation : votes, quiz, réponses libres, résultats affichés au formateur.
 
@@ -22,7 +22,7 @@ Premier usage évident : le quiz préparatoire (p.28 à 40) et le quiz de fin de
 
 ### 2. Jeu de focus clavier (inspiré du principe de Hocus Focus) - `retenue`, analyse faite
 
-Fiche complète : [jeux/jeu-focus.md](jeux/jeu-focus.md) (analyse des 8 niveaux de l'original, thèmes proposés, 13 niveaux proposés).
+Fiche complète : [jeux/jeu-focus.md](jeux/jeu-focus.md) (analyse des 8 niveaux de l'original, thèmes proposés, 12 niveaux réalisés).
 
 Aujourd'hui le support envoie vers https://focus.hteumeuleu.com/ (p.128). Besoin : une version hébergée chez nous, toujours disponible, avec nos visuels.
 
@@ -163,3 +163,8 @@ Compléments de l'utilisateur pour cet audit :
 - Testeur de typographie avec verdict : fait (/typo/).
 - Module diaporama : prototype (/diaporama/), à juger avant d'aller plus loin.
 - Panier pour chien en 3 versions : en attente des exemples de l'utilisateur.
+- Session en direct complète (inscription, jeux, questions, quiz de fin, clôture) : faite en version locale (/session/, /rejoindre/, /ecran/). Reste : plusieurs appareils et envoi des mails.
+- Kit de fin (Excel, bilan PDF, certificats de présence, zip) : fait.
+- Changement de marque sur toute la chaîne : fait.
+- Sélecteur d'affichage enrichi (nuit, sans textures) : fait.
+- Quiz préparatoire et quiz de fin interactifs : le mécanisme est fait, les questions sont provisoires.

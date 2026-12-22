@@ -1,6 +1,6 @@
 # Sessions de formation en direct (type Kahoot)
 
-Fiche de conception. Statut : **idée retenue, à planifier** (22/12/2026).
+Fiche de conception. Statut : **faite en version locale** (22/12/2026), un seul navigateur. Reste à brancher : base en ligne et envoi des mails.
 Évolution de l'idée 1 de la boîte à idées (interactivité en direct).
 
 ## Le besoin, dans les mots de l'utilisateur

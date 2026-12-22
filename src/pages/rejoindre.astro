@@ -1,0 +1,28 @@
+---
+/** Écran d'un·e participant·e : inscription, activité reçue en direct, quiz, résultats. */
+import '../styles/session.css';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Rejoindre une formation">
+  <div class="conteneur salle">
+    <h1 data-titre tabindex="-1">Rejoindre la formation</h1>
+    <p class="chapeau" data-intro>Entrez le code affiché en salle, puis votre prénom et votre nom.</p>
+    <form data-inscription novalidate>
+      <p class="champ"><label for="i-code">Code de la session</label>
+        <input type="text" id="i-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-describedby="e-code" />
+        <span class="erreur" id="e-code"></span></p>
+      <p class="champ"><label for="i-prenom">Prénom</label>
+        <input type="text" id="i-prenom" autocomplete="given-name" aria-describedby="e-prenom" /><span class="erreur" id="e-prenom"></span></p>
+      <p class="champ"><label for="i-nom">Nom</label>
+        <input type="text" id="i-nom" autocomplete="family-name" aria-describedby="e-nom" /><span class="erreur" id="e-nom"></span></p>
+      <p class="champ"><label for="i-email">Email (facultatif)</label>
+        <input type="email" id="i-email" autocomplete="email" aria-describedby="a-email e-email" />
+        <span id="a-email" class="texte-doux">Pour recevoir vos résultats. Votre adresse est effacée au bout d'un mois.</span>
+        <span class="erreur" id="e-email"></span></p>
+      <p><button class="bouton">Rejoindre</button></p>
+    </form>
+    <div data-salle hidden></div>
+    <p class="sr-only" role="status" data-annonce></p>
+  </div>
+</Base>
+<script src="../scripts/rejoindre.ts"></script>

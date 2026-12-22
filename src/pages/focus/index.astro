@@ -32,10 +32,17 @@ import { niveaux } from '../../data/focus';
       </label>
     </div>
     <div class="choix">
+      <input type="checkbox" id="opt-lecteur" aria-describedby="opt-lecteur-aide" />
+      <label for="opt-lecteur">
+        Raccourci pour lecteurs d'écran
+        <span class="aide" id="opt-lecteur-aide">Au dernier niveau (100 cases), un lien masqué à l'écran mais vocalisé, juste après le départ, mène à l'arrivée.</span>
+      </label>
+    </div>
+    <div class="choix">
       <input type="checkbox" id="opt-demo" aria-describedby="opt-demo-aide" />
       <label for="opt-demo">
         Mode démonstration (formateurs)
-        <span class="aide" id="opt-demo-aide">Le focus est affiché en jaune à tous les niveaux, pour expliquer les pièges au vidéoprojecteur.</span>
+        <span class="aide" id="opt-demo-aide">Le focus est encadré en rouge à tous les niveaux, pour expliquer les pièges au vidéoprojecteur.</span>
       </label>
     </div>
   </fieldset>
@@ -55,17 +62,18 @@ import { niveaux } from '../../data/focus';
 </Outil>
 
 <script>
-  const chrono = document.getElementById('opt-chrono') as HTMLInputElement;
-  const demo = document.getElementById('opt-demo') as HTMLInputElement;
-  chrono.checked = sessionStorage.getItem('af-focus-chrono') === 'masque';
-  demo.checked = sessionStorage.getItem('af-focus-demo') === '1';
-  chrono.addEventListener('change', () => {
-    if (chrono.checked) sessionStorage.setItem('af-focus-chrono', 'masque');
-    else sessionStorage.removeItem('af-focus-chrono');
-  });
-  demo.addEventListener('change', () => {
-    if (demo.checked) sessionStorage.setItem('af-focus-demo', '1');
-    else sessionStorage.removeItem('af-focus-demo');
+  const options: [string, string, string][] = [
+    ['opt-chrono', 'af-focus-chrono', 'masque'],
+    ['opt-lecteur', 'af-focus-lecteur', '1'],
+    ['opt-demo', 'af-focus-demo', '1'],
+  ];
+  options.forEach(([id, cle, valeur]) => {
+    const c = document.getElementById(id) as HTMLInputElement;
+    c.checked = sessionStorage.getItem(cle) === valeur;
+    c.addEventListener('change', () => {
+      if (c.checked) sessionStorage.setItem(cle, valeur);
+      else sessionStorage.removeItem(cle);
+    });
   });
   document.getElementById('commencer')?.addEventListener('click', () => {
     sessionStorage.removeItem('af-focus-temps');

@@ -5,6 +5,7 @@
  */
 import '../../styles/global.css';
 import '../../styles/diaporama.css';
+import Amorce from '../../components/Amorce.astro';
 import Diapo from '../../components/diaporama/Diapo.astro';
 import { diaporamas } from '../../data/diaporamas/demo';
 import type { Diaporama } from '../../diaporama/types';
@@ -25,12 +26,13 @@ const total = diaporama.diapositives.length;
     <title>{diaporama.titre} - Diaporama - Access Formation</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Amorce />
   </head>
   <body class="diapo-page zone-sombre">
-    <div data-diaporama={diaporama.slug} data-theme="urbilog">
+    <div data-diaporama={diaporama.slug} data-theme="marque">
       <header class="diapo-barre">
         <a href="/diaporama/">Tous les diaporamas</a>
-        <p class="diapo-barre__titre">{diaporama.titre}</p>
+        <h1 class="diapo-barre__titre">{diaporama.titre}</h1>
         <div class="diapo-barre__groupe" role="group" aria-label="Navigation">
           <button type="button" class="bouton" data-action="precedent">Précédent</button>
           <span class="diapo-compteur" data-compteur role="status">1 / {total}</span>
@@ -44,7 +46,7 @@ const total = diaporama.diapositives.length;
           </select>
           <label for="choix-theme">Thème</label>
           <select id="choix-theme" data-choix-theme>
-            <option value="urbilog">Urbilog</option>
+            <option value="marque">Marque de la session</option>
             <option value="neutre">Neutre</option>
           </select>
         </div>
@@ -103,7 +105,7 @@ const total = diaporama.diapositives.length;
               <button type="submit" class="bouton bouton--secondaire" value="annuler">Annuler</button>
             </div>
             <p class="aide"><a href={`/diaporama/${diaporama.slug}.pdf`} download>Télécharger le PDF de référence</a> (sélection par défaut, sans variante de formateur, mis à jour à chaque publication).</p>
-            <p class="aide">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination.</p>
+            <p class="aide">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination.</p>
           </form>
         </dialog>
         <p class="sr-only" data-annonce aria-live="polite" aria-atomic="true"></p>
