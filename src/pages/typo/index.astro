@@ -1,0 +1,144 @@
+---
+import Outil from '../../layouts/Outil.astro';
+
+const references = [
+  { nom: 'Arial', source: 'systeme', coche: true },
+  { nom: 'Verdana', source: 'systeme', coche: true },
+  { nom: 'Georgia', source: 'systeme', coche: false },
+  { nom: 'Times New Roman', source: 'systeme', coche: false },
+  { nom: 'Comic Sans MS', source: 'systeme', coche: true },
+  { nom: 'Gill Sans', source: 'systeme', coche: false },
+  { nom: 'Atkinson Hyperlegible', source: 'google', coche: true },
+  { nom: 'Lexend', source: 'google', coche: false },
+  { nom: 'Roboto', source: 'google', coche: false },
+  { nom: 'Montserrat', source: 'google', coche: false },
+];
+---
+<Outil slug="typo" evitement={[{ href: '#choix-police', label: 'Aller au choix de la police' }, { href: '#verdict', label: 'Aller au verdict' }]}>
+  <section aria-labelledby="titre-choix" id="choix-police" tabindex="-1">
+    <h2 id="titre-choix">1. Choisir la police à tester</h2>
+    <form class="typo-formulaire" data-formulaire novalidate>
+      <fieldset class="typo-sources">
+        <legend>Où se trouve la police ?</legend>
+        <div class="choix">
+          <input type="radio" id="source-systeme" name="source" value="systeme" checked />
+          <label for="source-systeme">Installée sur cet ordinateur</label>
+          <span class="aide" id="aide-systeme">Exemples : Arial, Calibri, Segoe UI, Helvetica.</span>
+        </div>
+        <div class="choix">
+          <input type="radio" id="source-google" name="source" value="google" />
+          <label for="source-google">Google Fonts</label>
+          <span class="aide">La police est téléchargée depuis les serveurs de Google, qui reçoivent alors votre adresse IP.</span>
+        </div>
+        <div class="choix">
+          <input type="radio" id="source-fichier" name="source" value="fichier" />
+          <label for="source-fichier">Un fichier de police (TTF, OTF, WOFF, WOFF2)</label>
+          <span class="aide">Le fichier reste sur votre ordinateur : rien n'est envoyé. Pratique pour Luciole, à télécharger sur luciole-vision.com.</span>
+        </div>
+      </fieldset>
+
+      <div class="typo-champ" data-champ="nom">
+        <label for="nom-police">Nom de la police</label>
+        <input type="text" id="nom-police" name="nom" autocomplete="off" spellcheck="false" aria-describedby="aide-nom" />
+        <span class="aide" id="aide-nom">Le nom exact, tel qu'il apparaît dans vos logiciels ou sur Google Fonts.</span>
+      </div>
+      <div class="typo-champ" data-champ="fichier" hidden>
+        <label for="fichier-police">Fichier de police</label>
+        <input type="file" id="fichier-police" name="fichier" accept=".ttf,.otf,.woff,.woff2,font/*" />
+      </div>
+      <p class="typo-erreur" data-erreur role="alert"></p>
+      <button type="submit" class="bouton">Tester cette police</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="titre-verdict" id="verdict" tabindex="-1" data-zone-verdict hidden>
+    <h2 id="titre-verdict">2. Verdict pour <span data-nom-teste></span></h2>
+    <div class="typo-verdict" data-verdict aria-live="polite"></div>
+    <ul class="typo-criteres" data-criteres></ul>
+    <details>
+      <summary>Comment le verdict est-il calculé ?</summary>
+      <p>
+        Le script dessine chaque caractère dans un canevas invisible, puis compare les pixels deux à deux.
+        Deux caractères qui se recouvrent presque entièrement sont jugés confondables.
+        La hauteur d'x est mesurée directement sur les lettres x et H.
+      </p>
+      <p>
+        C'est une aide, pas un jugement définitif : l'espacement, la graisse, l'italique ou la qualité de l'affichage
+        ne sont pas évalués. Regardez toujours le spécimen, et testez avec de vraies personnes.
+      </p>
+    </details>
+  </section>
+
+  <section aria-labelledby="titre-specimen" data-zone-specimen hidden>
+    <h2 id="titre-specimen">3. Spécimen et comparaison</h2>
+    <div class="typo-reglages">
+      <div class="typo-champ">
+        <label for="texte-specimen">Texte du spécimen</label>
+        <input type="text" id="texte-specimen" value="Il1| O0 rn m cl d b p q 6b 9g" spellcheck="false" />
+      </div>
+      <div class="typo-champ typo-champ--taille">
+        <label for="taille-specimen">Taille : <span data-taille-valeur>32</span> pixels</label>
+        <input type="range" id="taille-specimen" min="12" max="72" value="32" />
+      </div>
+    </div>
+    <fieldset class="typo-references">
+      <legend>Comparer avec</legend>
+      <div class="typo-references__liste">
+        {references.map((r) => (
+          <div class="choix">
+            <input type="checkbox" id={`ref-${r.nom}`} value={r.nom} data-source={r.source} checked={r.coche} />
+            <label for={`ref-${r.nom}`}>{r.nom}{r.source === 'google' && <span class="texte-doux"> (Google Fonts)</span>}</label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+    <div class="typo-specimens" data-specimens></div>
+    <div class="table-defilante">
+      <table class="typo-tableau">
+        <caption>Comparaison des verdicts</caption>
+        <thead>
+          <tr>
+            <th scope="col">Police</th>
+            <th scope="col">I, l et 1</th>
+            <th scope="col">O et 0</th>
+            <th scope="col">rn et m</th>
+            <th scope="col">b et d, p et q</th>
+            <th scope="col">Hauteur d'x</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody data-tableau></tbody>
+      </table>
+    </div>
+  </section>
+</Outil>
+
+<script src="../../scripts/typo.ts"></script>
+
+<style is:global>
+  .typo-formulaire { display: grid; gap: var(--e-3); max-width: 40rem; }
+  .typo-sources, .typo-references { border: 2px solid var(--bordure); border-radius: var(--rayon); padding: var(--e-3); }
+  .typo-sources legend, .typo-references legend { font-weight: 700; padding: 0 var(--e-1); }
+  .typo-champ { display: flex; flex-direction: column; gap: var(--e-1); }
+  .typo-champ input[type="text"] { max-width: 30rem; }
+  .typo-erreur { margin: 0; font-weight: 700; color: var(--rouge-texte); }
+  .typo-erreur:empty { display: none; }
+  .typo-verdict { margin: var(--e-3) 0; padding: var(--e-3) var(--e-4); border-radius: var(--rayon); border-left: 0.5rem solid; font-size: 1.25rem; }
+  .typo-verdict.est-ok { border-color: var(--vert-ok); background: #eaf4ea; }
+  .typo-verdict.est-attention { border-color: #8a5a00; background: #fbf3e1; }
+  .typo-verdict.est-ko { border-color: var(--rouge-texte); background: #fbeaea; }
+  .typo-verdict p { margin: 0; }
+  .typo-criteres { list-style: none; padding: 0; display: grid; gap: var(--e-2); }
+  .typo-criteres li { padding: var(--e-2) var(--e-3); background: var(--blanc); border: 2px solid var(--bordure); border-radius: var(--rayon); }
+  .typo-criteres strong { display: inline-block; min-width: 7.5rem; }
+  .typo-reglages { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: end; margin-bottom: var(--e-3); }
+  .typo-champ--taille input { width: 14rem; }
+  .typo-references__liste { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
+  .typo-specimens { display: grid; gap: var(--e-2); margin: var(--e-4) 0; }
+  .typo-specimen { margin: 0; padding: var(--e-2) var(--e-3); background: var(--blanc); border: 2px solid var(--bordure); border-radius: var(--rayon); }
+  .typo-specimen.est-testee { border-color: var(--petrole); border-width: 3px; }
+  .typo-specimen figcaption { font-size: 0.95rem; color: var(--texte-doux); font-family: var(--police-texte, inherit); }
+  .typo-specimen__texte { margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .table-defilante { overflow-x: auto; }
+  .typo-tableau { background: var(--blanc); min-width: 44rem; }
+</style>
