@@ -211,10 +211,81 @@ if (racine) {
     dire(actif ? 'Mode lecture : tout le diaporama est affiché.' : 'Mode présentation.');
   });
 
+
+  /* ---------- Export PDF ---------- */
+  // La sélection est mémorisée par diaporama ; par défaut, celle des données (data-pdf).
+  const cleExport = `af-diapo-pdf-${slug}`;
+  const dialogue = racine.querySelector<HTMLDialogElement>('[data-export]')!;
+  const listeExport = racine.querySelector<HTMLElement>('[data-export-liste]')!;
+  const caseNotes = racine.querySelector<HTMLInputElement>('[data-export-notes]')!;
+  const selectionDefaut = () => diapos.map((d) => d.dataset.pdf !== 'non');
+  const lireSelection = (): boolean[] => {
+    try {
+      const s = JSON.parse(localStorage.getItem(cleExport) ?? 'null');
+      if (Array.isArray(s) && s.length === diapos.length) return s;
+    } catch { /* sélection illisible : on repart du défaut */ }
+    return selectionDefaut();
+  };
+  const preparerImpression = (selection: boolean[]) => {
+    const imprimees = diapos.filter((d, i) => selection[i] && !d.classList.contains('hors-formateur'));
+    diapos.forEach((d, i) => d.classList.toggle('hors-pdf', !selection[i]));
+    imprimees.forEach((d, i) => { d.dataset.pied = `${racine.querySelector('.diapo-barre__titre')?.textContent ?? ''} - ${i + 1} / ${imprimees.length}`; });
+  };
+  const remplirListe = (selection: boolean[]) => {
+    listeExport.innerHTML = '';
+    diapos.forEach((d, i) => {
+      if (d.classList.contains('hors-formateur')) return;
+      const li = document.createElement('li');
+      li.className = 'choix';
+      const c = document.createElement('input');
+      c.type = 'checkbox';
+      c.id = `export-${i}`;
+      c.checked = selection[i];
+      c.dataset.indice = String(i);
+      const l = document.createElement('label');
+      l.htmlFor = c.id;
+      l.textContent = `${i + 1}. ${d.dataset.titre ?? ''}${d.querySelector('video') ? ' (vidéo)' : ''}`;
+      li.append(c, l);
+      listeExport.appendChild(li);
+    });
+  };
+  const selectionCochee = () => {
+    const s = lireSelection();
+    listeExport.querySelectorAll<HTMLInputElement>('input').forEach((c) => { s[Number(c.dataset.indice)] = c.checked; });
+    return s;
+  };
+
+  racine.querySelector('[data-action="export"]')?.addEventListener('click', () => {
+    remplirListe(lireSelection());
+    const nom = choixFormateur.selectedOptions[0]?.textContent ?? '';
+    racine.querySelector('[data-export-formateur]')!.textContent = formateur === 'tous'
+      ? 'Attention : le mode « Tous (préparation) » imprime les variantes de chaque formateur. Choisissez d\'abord votre nom dans la barre.'
+      : `Version de ${nom}.`;
+    dialogue.showModal();
+  });
+  racine.querySelector('[data-export-tout]')?.addEventListener('click', () => {
+    listeExport.querySelectorAll<HTMLInputElement>('input').forEach((c) => { c.checked = true; });
+  });
+  racine.querySelector('[data-export-defaut]')?.addEventListener('click', () => remplirListe(selectionDefaut()));
+  dialogue.addEventListener('close', () => {
+    if (dialogue.returnValue !== 'imprimer') return;
+    const s = selectionCochee();
+    localStorage.setItem(cleExport, JSON.stringify(s));
+    preparerImpression(s);
+    document.body.classList.toggle('avec-notes', caseNotes.checked);
+    // Laisser la fenêtre se fermer avant d'ouvrir l'impression
+    window.setTimeout(() => window.print(), 50);
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('avec-notes'));
+  // Ctrl+P sans passer par la fenêtre : la dernière sélection s'applique (et ?impression pour le PDF de référence)
+  window.addEventListener('beforeprint', () => { if (!document.body.classList.contains('avec-notes')) preparerImpression(lireSelection()); });
+  if (new URLSearchParams(location.search).has('impression')) preparerImpression(selectionDefaut());
+
   /* ---------- Raccourcis clavier ---------- */
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (document.body.classList.contains('mode-lecture')) return;
+    if (document.querySelector('dialog[open]')) return;
     const cible = e.target as HTMLElement;
     const champ = cible.closest('input, select, textarea, video, [contenteditable]');
     const activable = cible.closest('button, a, summary');

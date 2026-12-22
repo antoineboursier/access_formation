@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "playwright test"
+    "test": "playwright test",
+    "pdf": "node scripts/pdf-diaporamas.mjs"
   },
   "dependencies": {
     "astro": "^5.18.2"

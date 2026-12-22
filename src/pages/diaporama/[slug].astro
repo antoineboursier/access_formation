@@ -52,6 +52,7 @@ const total = diaporama.diapositives.length;
           <button type="button" class="bouton" data-bascule="notes" aria-pressed="false">Notes</button>
           <button type="button" class="bouton" data-bascule="lecture" aria-pressed="false">Mode lecture</button>
           <button type="button" class="bouton" data-action="plein-ecran">Plein écran</button>
+          <button type="button" class="bouton" data-action="export" aria-haspopup="dialog">Exporter en PDF</button>
           <a href={`/diaporama/${diaporama.slug}/?vue=presentateur`} target="_blank" rel="noopener">Vue présentateur<span class="sr-only"> (nouvelle fenêtre)</span></a>
         </div>
       </header>
@@ -82,6 +83,29 @@ const total = diaporama.diapositives.length;
             </ul>
           </details>
         </div>
+        <dialog class="export-pdf" data-export aria-labelledby="titre-export">
+          <h2 id="titre-export">Exporter en PDF</h2>
+          <p>Format A4 paysage, une diapositive par page. Les éléments animés apparaissent dans leur état final.</p>
+          <p data-export-formateur></p>
+          <form method="dialog" data-export-form>
+            <fieldset>
+              <legend>Diapositives à inclure</legend>
+              <p class="aide">Les vidéos sont exclues par défaut. <button type="button" class="lien-bouton" data-export-tout>Tout cocher</button> <button type="button" class="lien-bouton" data-export-defaut>Sélection par défaut</button></p>
+              <ul class="export-pdf__liste" data-export-liste></ul>
+            </fieldset>
+            <div class="choix">
+              <input type="checkbox" id="export-notes" data-export-notes />
+              <label for="export-notes">Inclure les notes du présentateur</label>
+              <span class="aide">Pour un support formateur. À ne pas envoyer aux participant·es.</span>
+            </div>
+            <div class="export-pdf__actions">
+              <button type="submit" class="bouton" value="imprimer">Enregistrer en PDF</button>
+              <button type="submit" class="bouton bouton--secondaire" value="annuler">Annuler</button>
+            </div>
+            <p class="aide"><a href={`/diaporama/${diaporama.slug}.pdf`} download>Télécharger le PDF de référence</a> (sélection par défaut, sans variante de formateur, mis à jour à chaque publication).</p>
+            <p class="aide">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination.</p>
+          </form>
+        </dialog>
         <p class="sr-only" data-annonce aria-live="polite" aria-atomic="true"></p>
       </main>
     </div>

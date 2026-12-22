@@ -1,6 +1,8 @@
 # Supports de formation : droits réservés, jamais publiés
 formations/
 *.pdf
+# Exception : le PDF du diaporama de démonstration (contenu fictif, le nôtre)
+!public/diaporama/demo.pdf
 
 # Dépendances et builds
 node_modules/

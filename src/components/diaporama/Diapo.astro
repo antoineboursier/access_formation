@@ -4,6 +4,7 @@
  * Les blocs à révéler portent data-etape ; les variantes data-pour.
  */
 import type { Diapositive } from '../../diaporama/types';
+import { dansPdf } from '../../diaporama/types';
 
 interface Props { d: Diapositive; index: number; total: number }
 const { d, index, total } = Astro.props;
@@ -19,6 +20,8 @@ const lienExterne = (href: string) => href.startsWith('/');
   id={`diapo-${index + 1}`}
   data-index={index}
   data-pour={d.pour?.join(' ')}
+  data-pdf={dansPdf(d) ? 'oui' : 'non'}
+  data-titre={d.titre}
   aria-roledescription="diapositive"
   aria-label={`${index + 1} sur ${total} : ${d.titre}`}
 >
@@ -78,6 +81,7 @@ const lienExterne = (href: string) => href.startsWith('/');
                 {b.sousTitres && <track kind="captions" src={b.sousTitres} srclang="fr" label="Français" default />}
               </video>
               <figcaption>{b.titre}</figcaption>
+              <p class="diapo__video-repli">Vidéo à voir en ligne : {b.titre}.</p>
               {b.transcription && (
                 <details class="diapo__transcription">
                   <summary>Transcription</summary>
@@ -89,12 +93,31 @@ const lienExterne = (href: string) => href.startsWith('/');
         case 'outil':
           return (
             <p class="diapo__outil" {...a}>
-              <a href={b.href} target={lienExterne(b.href) ? '_blank' : undefined} rel="noopener">
+              <a href={b.href} target={lienExterne(b.href) ? '_blank' : undefined} rel="noopener" data-url-complete={new URL(b.href, Astro.site ?? 'http://localhost').href}>
                 {b.libelle}<span class="sr-only"> (nouvel onglet)</span>
               </a>
               {b.consigne && <span class="diapo__outil-consigne">{b.consigne}</span>}
             </p>
           );
+        case 'graphique': {
+          const max = Math.max(...b.donnees.map((x) => x.valeur));
+          const unite = b.unite ? ` ${b.unite}` : '';
+          return (
+            <figure class="diapo__graphique" {...a}>
+              <figcaption class="diapo__graphique-titre">{b.titre}</figcaption>
+              <ul class="diapo__barres" role="list">
+                {b.donnees.map((x) => (
+                  <li class="diapo__barre" style={`--part:${x.valeur / max}`} {...attrs(x.etape)}>
+                    <span class="diapo__barre-valeur">{x.valeur}{unite}</span>
+                    <span class="diapo__barre-trait" aria-hidden="true"></span>
+                    <span class="diapo__barre-libelle">{x.libelle}</span>
+                  </li>
+                ))}
+              </ul>
+              {b.source && <p class="diapo__graphique-source">{b.source}</p>}
+            </figure>
+          );
+        }
         case 'clavier':
           return (
             <ul class="diapo__clavier" {...a}>

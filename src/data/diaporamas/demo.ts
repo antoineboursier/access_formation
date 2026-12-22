@@ -86,6 +86,27 @@ export const demo: Diaporama = {
       notes: '5 minutes. Faire compter les tabulations dans la version sans lien.',
     },
     {
+      id: 'graphique',
+      mise: 'contenu',
+      titre: 'Un graphique qui se construit au clic',
+      blocs: [
+        { type: 'texte', texte: 'Chaque trimestre apparaît au clic. Le PDF, lui, montre le graphique complet.' },
+        {
+          type: 'graphique',
+          titre: 'Défauts d\'accessibilité corrigés par trimestre',
+          unite: 'défauts',
+          source: 'Données fictives, pour la démonstration.',
+          donnees: [
+            { libelle: '1er trimestre', valeur: 12, etape: 1 },
+            { libelle: '2e trimestre', valeur: 27, etape: 2 },
+            { libelle: '3e trimestre', valeur: 41, etape: 3 },
+            { libelle: '4e trimestre', valeur: 58, etape: 4 },
+          ],
+        },
+      ],
+      notes: 'Montrer que le rythme est conservé à l\'écran, et que le PDF restitue l\'état final.',
+    },
+    {
       id: 'video',
       mise: 'contenu',
       titre: 'Lire une vidéo dans le diaporama',

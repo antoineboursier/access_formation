@@ -43,9 +43,48 @@ Ces écrans doivent être aussi accessibles que le reste du site : les réponses
 
 Les outils émettent dès maintenant des événements de fin d'activité (par exemple `focus-niveau-reussi`, `acme-ajout`). Le futur module de session n'aura qu'à les écouter pour enregistrer les résultats.
 
+## Fin de formation : kit, PDF, attestations et floquage
+
+Demandes du 22/12, à construire avec les sessions (dépend de Supabase).
+
+### PDF du support (déjà prototypé)
+
+- Export depuis le diaporama : A4 paysage, une diapositive par page, éléments animés dans leur état final, vidéos exclues par défaut (texte de repli si incluses), liens rendus en adresses complètes.
+- Le présentateur coche ou décoche les diapositives ; la sélection est mémorisée par diaporama.
+- PDF de référence généré par `npm run pdf` (Chrome piloté par Playwright) : PDF balisé, avec signets.
+
+### Kit de fin pour l'organisme de formation
+
+Un seul téléchargement (une archive zip : un navigateur ne peut pas proposer plusieurs fichiers d'un coup de façon fiable), généré dans le navigateur du formateur :
+
+- le PDF du support (sélection de la session) ;
+- un classeur Excel : une feuille par usage (participant·es, résultats des jeux comme le jeu de focus, résultats du quiz final avec, pour chaque question, la réponse donnée, la bonne réponse et le résultat) ;
+- un PDF de synthèse lisible des mêmes résultats ;
+- les attestations demandées (voir plus bas).
+
+Outils pressentis : génération Excel côté navigateur (bibliothèque type SheetJS ou ExcelJS), zip côté navigateur (bibliothèque type fflate). Aucune donnée ne transite par un service tiers.
+
+### Attestations de suivi (sur demande)
+
+- Délivrées au cas par cas : c'est le formateur qui coche, dans l'écran de clôture, les personnes qui en reçoivent une. Rien d'automatique.
+- Contenu : nom de la personne, intitulé et dates de la formation, durée, formateur, mention « a suivi la formation ». Pas de note ni de résultat de quiz.
+- Formats : PDF A4 paysage, joint au mail de fin de la personne concernée et ajouté au kit de l'organisme.
+
+### Floquage (marque) de toute la chaîne
+
+Une session est rattachée à une **marque**. Toute la chaîne en hérite : diaporama, PDF du support, mails de résultats, Excel, synthèse, attestations.
+
+- Une marque = un nom, un logo, des couleurs (jetons du thème), des polices, une signature de mail, des mentions légales.
+- Le support de formation reste le même ; seul l'habillage change.
+- **Cloisonnement** : chaque destinataire ne voit que sa marque. Les marques ne sont pas listées publiquement, ne figurent pas dans le code du dépôt public, et aucun document produit ne mentionne une autre marque.
+- Stockage envisagé : table `marques` dans Supabase, lisible uniquement par les formateurs connectés (RLS), logos dans un stockage privé. Le thème « neutre » actuel sert de modèle et de repli.
+- Mails : gabarit HTML unique, accessible (texte réel, pas d'image de texte, version texte brut), habillé par les jetons de la marque.
+
 ## À décider avec l'utilisateur
 
 - [ ] Création du projet Supabase (sur quel compte, quelle région : UE obligatoire pour le RGPD).
 - [ ] Service d'envoi d'e-mails.
 - [ ] Contenu du quiz de fin (export du Microsoft Forms actuel).
 - [ ] Classement visible ou non (la compétition peut stresser certaines personnes : à rendre facultatif).
+- Marques : liste des organismes et fourniture des logos et couleurs (hors dépôt public).
+- Attestations : intitulé exact, mentions obligatoires éventuelles (organisme certifié, numéro de déclaration d'activité).
