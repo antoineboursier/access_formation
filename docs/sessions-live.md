@@ -43,7 +43,7 @@ Ces écrans doivent être aussi accessibles que le reste du site : les réponses
 
 Les outils émettent dès maintenant des événements de fin d'activité (par exemple `focus-niveau-reussi`, `acme-ajout`). Le futur module de session n'aura qu'à les écouter pour enregistrer les résultats.
 
-## Fin de formation : kit, PDF, attestations et floquage
+## Fin de formation : kit, PDF, certificats de présence et floquage
 
 Demandes du 22/12, à construire avec les sessions (dépend de Supabase).
 
@@ -60,19 +60,22 @@ Un seul téléchargement (une archive zip : un navigateur ne peut pas proposer p
 - le PDF du support (sélection de la session) ;
 - un classeur Excel : une feuille par usage (participant·es, résultats des jeux comme le jeu de focus, résultats du quiz final avec, pour chaque question, la réponse donnée, la bonne réponse et le résultat) ;
 - un PDF de synthèse lisible des mêmes résultats ;
-- les attestations demandées (voir plus bas).
+- les certificats de présence demandés (voir plus bas).
 
 Outils pressentis : génération Excel côté navigateur (bibliothèque type SheetJS ou ExcelJS), zip côté navigateur (bibliothèque type fflate). Aucune donnée ne transite par un service tiers.
 
-### Attestations de suivi (sur demande)
+### Certificat de présence (sur demande)
+
+**Ce n'est ni un diplôme ni une certification** : le document atteste seulement que la personne était présente à la formation. Le vocabulaire doit le refléter partout (jamais « certifié », « diplômé », « réussite » ou « validation des acquis »).
+
 
 - Délivrées au cas par cas : c'est le formateur qui coche, dans l'écran de clôture, les personnes qui en reçoivent une. Rien d'automatique.
-- Contenu : nom de la personne, intitulé et dates de la formation, durée, formateur, mention « a suivi la formation ». Pas de note ni de résultat de quiz.
+- Contenu : nom de la personne, intitulé et dates de la formation, durée, formateur, mention « a été présent·e à la formation ». Pas de note, pas de résultat de quiz, pas de niveau atteint.
 - Formats : PDF A4 paysage, joint au mail de fin de la personne concernée et ajouté au kit de l'organisme.
 
 ### Floquage (marque) de toute la chaîne
 
-Une session est rattachée à une **marque**. Toute la chaîne en hérite : diaporama, PDF du support, mails de résultats, Excel, synthèse, attestations.
+Une session est rattachée à une **marque**. Toute la chaîne en hérite : diaporama, PDF du support, mails de résultats, Excel, synthèse, certificats de présence.
 
 - Une marque = un nom, un logo, des couleurs (jetons du thème), des polices, une signature de mail, des mentions légales.
 - Le support de formation reste le même ; seul l'habillage change.
@@ -87,4 +90,4 @@ Une session est rattachée à une **marque**. Toute la chaîne en hérite : diap
 - [ ] Contenu du quiz de fin (export du Microsoft Forms actuel).
 - [ ] Classement visible ou non (la compétition peut stresser certaines personnes : à rendre facultatif).
 - Marques : liste des organismes et fourniture des logos et couleurs (hors dépôt public).
-- Attestations : intitulé exact, mentions obligatoires éventuelles (organisme certifié, numéro de déclaration d'activité).
+- Certificat de présence : intitulé exact et mentions à faire figurer (organisme, numéro de déclaration d'activité le cas échéant).
