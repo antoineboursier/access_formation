@@ -6,4 +6,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
+  // Préparées au démarrage : sinon le serveur local les découvre en route et sert des pages cassées
+  vite: { optimizeDeps: { include: ['fflate', 'pdfkit', 'qrcode'] } },
 });
