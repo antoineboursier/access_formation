@@ -1,0 +1,23 @@
+{
+  "name": "access-formation",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Outils, jeux et démonstrations pour les formations en accessibilité numérique",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

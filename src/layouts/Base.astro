@@ -1,0 +1,195 @@
+---
+/**
+ * Gabarit de base du site.
+ * - Liens d'évitement en premier élément focalisable (critère 12.7)
+ * - Deux moyens de navigation : menu + plan du site (critère 12.1)
+ * - Sélecteur d'affichage (support p.142)
+ */
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import SelecteurAffichage from '../components/SelecteurAffichage.astro';
+import { outils } from '../data/outils';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Liens d'évitement supplémentaires, propres à la page */
+  evitement?: { href: string; label: string }[];
+}
+
+const { title, description = 'Outils, jeux et démonstrations pour les formations en accessibilité numérique.', evitement = [] } = Astro.props;
+const chemin = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const menu = [
+  { href: '/', label: 'Accueil' },
+  { href: '/formateurs/', label: 'Espace formateurs' },
+  { href: '/plan-du-site/', label: 'Plan du site' },
+];
+const estActif = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  return h === '/' ? chemin === '/' : chemin.startsWith(h);
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} - Access Formation</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Applique les préférences d'affichage avant le rendu (pas de flash).
+      try {
+        var p = JSON.parse(localStorage.getItem('af-affichage') || '{}');
+        for (var k in p) document.documentElement.dataset[k] = p[k];
+      } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <nav class="evitement" aria-label="Accès rapide">
+      <ul>
+        <li><a href="#contenu">Aller au contenu</a></li>
+        {evitement.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href="#menu-principal">Aller au menu</a></li>
+      </ul>
+    </nav>
+
+    <header class="entete zone-sombre">
+      <div class="conteneur entete__inner">
+        <a href="/" class="entete__marque" aria-current={chemin === '/' ? 'page' : undefined}>
+          <Logo />
+          <span>Access Formation</span>
+        </a>
+        <nav id="menu-principal" class="menu" aria-label="Menu principal" tabindex="-1">
+          <ul>
+            {menu.map((m) => (
+              <li><a href={m.href} aria-current={estActif(m.href) ? 'page' : undefined}>{m.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <SelecteurAffichage />
+      </div>
+    </header>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="pied zone-sombre">
+      <div class="conteneur pied__inner">
+        <nav aria-label="Tous les outils">
+          <h2 class="pied__titre">Les outils</h2>
+          <ul>
+            {outils.map((o) => <li><a href={o.url}>{o.titre}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="Informations">
+          <h2 class="pied__titre">Le site</h2>
+          <ul>
+            <li><a href="/plan-du-site/">Plan du site</a></li>
+            <li><a href="/accessibilite/">Accessibilité : non conforme (en cours d'audit)</a></li>
+            <li><a href="/formateurs/">Espace formateurs</a></li>
+          </ul>
+        </nav>
+        <p class="pied__mention">
+          Outils pédagogiques pour les formations en accessibilité numérique.
+          Les démonstrations « mauvaises » sont volontaires et signalées.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .evitement ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .evitement a {
+    position: absolute;
+    left: var(--e-3);
+    top: var(--e-3);
+    z-index: 1000;
+    padding: var(--e-2) var(--e-4);
+    font-weight: 700;
+    color: var(--blanc);
+    background: var(--petrole);
+    border-radius: var(--rayon);
+    --focus-couleur: var(--petrole);
+    --focus-halo: var(--blanc);
+    transform: translateY(-300%);
+  }
+  .evitement a:focus {
+    transform: none;
+  }
+
+  .entete {
+    background: var(--petrole);
+    color: var(--blanc);
+  }
+  .entete__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-2) var(--e-4);
+    padding-block: var(--e-2);
+  }
+  .entete__marque {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 2.75rem;
+    font-family: var(--police-titre);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--blanc);
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .entete__marque:hover span { text-decoration: underline; }
+  .menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--e-2);
+    color: var(--blanc);
+    text-decoration: none;
+    border-bottom: 4px solid transparent;
+  }
+  .menu a:hover { text-decoration: underline; }
+  /* Page active : pas seulement la couleur (support p.67) */
+  .menu a[aria-current='page'] {
+    font-weight: 700;
+    border-bottom-color: var(--glacier);
+  }
+
+  .pied {
+    background: var(--petrole);
+    color: var(--blanc);
+    margin-top: var(--e-6);
+    padding-block: var(--e-5);
+  }
+  .pied a { color: var(--blanc); }
+  .pied__inner {
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .pied__titre { font-size: 1.125rem; margin: 0 0 var(--e-2); }
+  .pied ul { padding-left: 1.2rem; margin: 0; }
+  .pied li { padding: var(--e-1) 0; }
+  .pied__mention { color: #d7e7ea; font-size: 0.95rem; }
+  main:focus { outline: none; box-shadow: none; }
+  #menu-principal:focus { outline: none; box-shadow: none; }
+</style>

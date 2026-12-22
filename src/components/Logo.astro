@@ -1,0 +1,10 @@
+---
+/** Forme signature de la charte : arche pétrole et disque rouge. Décorative. */
+interface Props { taille?: number }
+const { taille = 36 } = Astro.props;
+---
+<svg width={taille} height={taille} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="8" fill="#ffffff" />
+  <path d="M30 6v16a10 10 0 0 1-20 0" fill="none" stroke="#003a46" stroke-width="6" stroke-linecap="butt" />
+  <circle cx="14" cy="15" r="6" fill="#de171f" />
+</svg>

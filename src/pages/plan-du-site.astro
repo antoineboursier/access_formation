@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { outils, chapitres, ordreChapitres } from '../data/outils';
+import { niveaux } from '../data/focus';
+---
+<Base title="Plan du site">
+  <div class="conteneur">
+    <h1>Plan du site</h1>
+    <ul class="plan">
+      <li><a href="/">Accueil</a></li>
+      {ordreChapitres.map((ch) => (
+        <li>
+          {chapitres[ch].titre}
+          <ul>
+            {outils.filter((o) => o.chapitre === ch).map((o) => (
+              <li>
+                <a href={o.url}>{o.titre}</a>
+                {o.slug === 'jeu-focus' && (
+                  <ul>
+                    {niveaux.map((n) => <li><a href={`/focus/${n.numero}/`}>Niveau {n.numero} : {n.titre}</a></li>)}
+                    <li><a href="/focus/fin/">Fin du jeu et corrigés</a></li>
+                  </ul>
+                )}
+                {o.slug === 'liens-evitement' && (
+                  <ul>
+                    <li><a href="/liens-evitement/sans/">Version sans lien d'évitement</a></li>
+                    <li><a href="/liens-evitement/classiques/">Version avec liens classiques</a></li>
+                    <li><a href="/liens-evitement/personnalises/">Version avec liens personnalisés</a></li>
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+      <li><a href="/formateurs/">Espace formateurs</a></li>
+      <li><a href="/accessibilite/">Accessibilité du site</a></li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .plan, .plan ul { padding-left: 1.5rem; }
+  .plan li { padding: var(--e-1) 0; }
+</style>

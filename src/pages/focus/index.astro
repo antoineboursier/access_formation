@@ -1,0 +1,78 @@
+---
+import Outil from '../../layouts/Outil.astro';
+import { niveaux } from '../../data/focus';
+---
+<Outil slug="jeu-focus">
+  <h2>Le principe</h2>
+  <p>
+    Lundi matin. Vous devez atteindre la machine à café, case par case, <strong>uniquement au clavier</strong>.
+    À chaque niveau, un piège d'accessibilité vous complique la tâche.
+  </p>
+  <div class="encadre encadre--consigne">
+    <h3>Les commandes</h3>
+    <ul>
+      <li><kbd>Tab</kbd> pour avancer d'une case.</li>
+      <li><kbd>Maj</kbd> + <kbd>Tab</kbd> pour reculer.</li>
+      <li><kbd>Entrée</kbd> ou <kbd>Espace</kbd> pour valider la case.</li>
+      <li><kbd>Échap</kbd> peut aussi servir…</li>
+    </ul>
+    <p>La souris est désactivée dans la grille. Sur Safari, maintenez <kbd>Option</kbd> avec <kbd>Tab</kbd>.</p>
+  </div>
+
+  <p><a class="bouton bouton--grand" href="/focus/1/" id="commencer">Commencer le jeu au niveau 1</a></p>
+
+  <h2>Options</h2>
+  <fieldset>
+    <legend>Réglages de la partie</legend>
+    <div class="choix">
+      <input type="checkbox" id="opt-chrono" aria-describedby="opt-chrono-aide" />
+      <label for="opt-chrono">
+        Masquer le chronomètre
+        <span class="aide" id="opt-chrono-aide">Le temps est toujours mesuré, mais il n'est plus affiché pendant le jeu.</span>
+      </label>
+    </div>
+    <div class="choix">
+      <input type="checkbox" id="opt-demo" aria-describedby="opt-demo-aide" />
+      <label for="opt-demo">
+        Mode démonstration (formateurs)
+        <span class="aide" id="opt-demo-aide">Le focus est affiché en jaune à tous les niveaux, pour expliquer les pièges au vidéoprojecteur.</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <details>
+    <summary>Accès direct aux niveaux</summary>
+    <ol class="niveaux">
+      {niveaux.map((n) => <li><a href={`/focus/${n.numero}/`}>Niveau {n.numero} : {n.titre}</a></li>)}
+    </ol>
+    <p><a href="/focus/fin/">Page de fin et corrigés de tous les niveaux</a></p>
+  </details>
+
+  <p class="texte-doux">
+    Principe de jeu inspiré d'<a href="https://focus.hteumeuleu.com/" lang="en">Hocus :focus (site externe)</a>, de Rémi Parmentier.
+    Thème, niveaux, visuels et code sont originaux.
+  </p>
+</Outil>
+
+<script>
+  const chrono = document.getElementById('opt-chrono') as HTMLInputElement;
+  const demo = document.getElementById('opt-demo') as HTMLInputElement;
+  chrono.checked = sessionStorage.getItem('af-focus-chrono') === 'masque';
+  demo.checked = sessionStorage.getItem('af-focus-demo') === '1';
+  chrono.addEventListener('change', () => {
+    if (chrono.checked) sessionStorage.setItem('af-focus-chrono', 'masque');
+    else sessionStorage.removeItem('af-focus-chrono');
+  });
+  demo.addEventListener('change', () => {
+    if (demo.checked) sessionStorage.setItem('af-focus-demo', '1');
+    else sessionStorage.removeItem('af-focus-demo');
+  });
+  document.getElementById('commencer')?.addEventListener('click', () => {
+    sessionStorage.removeItem('af-focus-temps');
+  });
+</script>
+
+<style>
+  .bouton--grand { font-size: 1.25rem; padding: var(--e-3) var(--e-5); }
+  .niveaux li { padding: var(--e-1) 0; }
+</style>

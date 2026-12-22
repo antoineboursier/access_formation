@@ -1,0 +1,328 @@
+/* ==========================================================================
+   Access Formation - styles globaux
+   Jetons issus de docs/CHARTE.md (contrastes vérifiés).
+   ========================================================================== */
+
+:root {
+  /* Charte */
+  --petrole: #003a46;
+  --rouge: #de171f;          /* décor uniquement */
+  --rouge-texte: #a8101a;    /* 7,22:1 sur lavande */
+  --terracotta: #a8462d;     /* fond TP, texte blanc 5,87:1 */
+  --gris: #4a5c60;           /* texte secondaire, 6,65:1 sur lavande */
+  --glacier: #77aeb9;        /* décor, ou texte sur pétrole (5,04:1) */
+  --lavande: #faf8fc;
+  --creme: #f8f6f1;
+  --blanc: #ffffff;
+  --gris-clair: #eeeeee;
+  --vert-ok: #146b3a;        /* 6,9:1 sur blanc */
+
+  /* Rôles */
+  --fond: var(--lavande);
+  --texte: var(--petrole);
+  --texte-doux: var(--gris);
+  --lien: var(--petrole);
+  --bordure: #8a9a9d;        /* 3:1 sur lavande, pour les contours d'interface */
+
+  /* Typographie */
+  --police-texte: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --police-titre: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --police-mono: Consolas, "Courier New", monospace;
+  --interligne: 1.6;
+
+  /* Espacements */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 1rem;
+  --e-4: 1.5rem;
+  --e-5: 2rem;
+  --e-6: 3rem;
+  --rayon: 0.5rem;
+  --largeur-max: 72rem;
+
+  /* Focus : pétrole + halo blanc sur fond clair */
+  --focus-couleur: var(--petrole);
+  --focus-halo: var(--blanc);
+}
+
+/* Sélecteur d'affichage (style switcher, support p.142) */
+:root[data-contraste="renforce"] {
+  --fond: var(--blanc);
+  --texte: #000000;
+  --texte-doux: #1f2a2c;
+  --bordure: #000000;
+}
+:root[data-interligne="large"] {
+  --interligne: 2;
+}
+:root[data-police="lisible"] {
+  --police-texte: Verdana, Tahoma, sans-serif;
+  --police-titre: Verdana, Tahoma, sans-serif;
+}
+:root[data-police="lisible"] body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+}
+
+/* Arrêt des animations : préférence système OU choix sur le site */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-animations="off"] *,
+:root[data-animations="off"] *::before,
+:root[data-animations="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--police-texte);
+  font-size: 1.125rem;
+  line-height: var(--interligne);
+  color: var(--texte);
+  background: var(--fond);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, h4 {
+  font-family: var(--police-titre);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: var(--e-5) 0 var(--e-3);
+}
+h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); margin-top: var(--e-4); }
+h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); }
+h3 { font-size: 1.375rem; }
+h4 { font-size: 1.125rem; }
+
+p, ul, ol, dl, table, figure { margin: 0 0 var(--e-3); }
+p, li, dd { max-width: 70ch; }
+
+img, svg, video { max-width: 100%; height: auto; }
+
+a {
+  color: var(--lien);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover { text-decoration-thickness: 0.2em; }
+
+code, kbd, pre { font-family: var(--police-mono); font-size: 0.95em; }
+code {
+  background: var(--gris-clair);
+  color: var(--petrole);
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+}
+pre {
+  background: #102a30;
+  color: #f2f6f7;
+  padding: var(--e-3);
+  border-radius: var(--rayon);
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0.05em 0.45em;
+  font-weight: 700;
+  text-align: center;
+  color: var(--blanc);
+  background: #1d2427;
+  border: 1px solid #000;
+  border-bottom-width: 3px;
+  border-radius: 0.3rem;
+  line-height: 1.4;
+}
+
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 700; padding-bottom: var(--e-2); }
+th, td { text-align: left; padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--bordure); vertical-align: top; }
+th { background: var(--gris-clair); }
+
+/* --------------------------------------------------------------------------
+   Focus : jamais supprimé, toujours renforcé (charte, support p.95 à 99)
+   -------------------------------------------------------------------------- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--focus-couleur);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+/* Les zones sombres inversent le focus */
+.zone-sombre {
+  --focus-couleur: var(--blanc);
+  --focus-halo: var(--petrole);
+}
+
+/* --------------------------------------------------------------------------
+   Utilitaires
+   -------------------------------------------------------------------------- */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.conteneur {
+  width: 100%;
+  max-width: var(--largeur-max);
+  margin-inline: auto;
+  padding-inline: var(--e-3);
+}
+@media (min-width: 48rem) {
+  .conteneur { padding-inline: var(--e-5); }
+}
+
+.texte-doux { color: var(--texte-doux); }
+
+/* Boutons */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: var(--e-2) var(--e-4);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--blanc);
+  background: var(--petrole);
+  border: 2px solid var(--petrole);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+.bouton:hover { background: #00525f; border-color: #00525f; text-decoration: underline; }
+.bouton--secondaire { color: var(--petrole); background: var(--blanc); }
+.bouton--secondaire:hover { background: var(--gris-clair); border-color: var(--petrole); }
+.bouton[aria-pressed="true"] { background: var(--petrole); color: var(--blanc); }
+.bouton--secondaire[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Encadrés */
+.encadre {
+  background: var(--blanc);
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: var(--e-3) var(--e-4);
+  margin: 0 0 var(--e-4);
+}
+.encadre > :last-child { margin-bottom: 0; }
+.encadre--critere { background: var(--gris-clair); border-color: transparent; }
+.encadre--alerte {
+  border-color: var(--rouge-texte);
+  border-left-width: 0.5rem;
+}
+.encadre--consigne {
+  border-style: dashed;
+  border-color: var(--terracotta);
+}
+
+/* Bandeau TP (pages terracotta du support) */
+.bandeau-tp {
+  background: var(--terracotta);
+  color: var(--blanc);
+  padding: var(--e-4) 0 var(--e-5);
+}
+.bandeau-tp a { color: var(--blanc); }
+.bandeau-tp h1 { margin-bottom: var(--e-2); }
+.bandeau-tp p { max-width: 60ch; }
+.etiquette {
+  display: inline-block;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.15em 0.6em;
+  border-radius: 1em;
+  background: var(--blanc);
+  color: var(--terracotta);
+}
+
+/* Détails / corrigés */
+details {
+  background: var(--blanc);
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  margin: 0 0 var(--e-3);
+}
+summary {
+  cursor: pointer;
+  padding: var(--e-3) var(--e-4);
+  font-weight: 700;
+  min-height: 2.75rem;
+}
+details[open] summary { border-bottom: 1px solid var(--bordure); }
+details > :not(summary) { margin-inline: var(--e-4); }
+details > :last-child { margin-bottom: var(--e-4); }
+details > summary + * { margin-top: var(--e-3); }
+
+/* Formulaires */
+label { font-weight: 700; }
+input[type="text"], input[type="search"], input[type="number"], input[type="email"], select, textarea {
+  font: inherit;
+  color: var(--texte);
+  background: var(--blanc);
+  border: 2px solid var(--bordure);
+  border-radius: 0.35rem;
+  padding: var(--e-2) var(--e-3);
+  min-height: 2.75rem;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--petrole);
+  margin: 0;
+  flex-shrink: 0;
+}
+fieldset {
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: var(--e-3) var(--e-4);
+  margin: 0 0 var(--e-4);
+}
+legend { font-weight: 700; padding: 0 var(--e-2); }
+.choix {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  padding: var(--e-1) 0;
+}
+.choix label { font-weight: 400; }
+.choix .aide { display: block; font-size: 0.95rem; color: var(--texte-doux); }

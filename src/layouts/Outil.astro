@@ -1,0 +1,57 @@
+---
+/**
+ * Gabarit d'une page d'outil : bandeau TP terracotta + contenu.
+ * Les métadonnées viennent du catalogue src/data/outils.ts.
+ */
+import Base from './Base.astro';
+import { outils, chapitres } from '../data/outils';
+
+interface Props {
+  slug: string;
+  evitement?: { href: string; label: string }[];
+}
+const { slug, evitement } = Astro.props;
+const outil = outils.find((o) => o.slug === slug);
+if (!outil) throw new Error(`Outil inconnu : ${slug}`);
+---
+<Base title={outil.titre} description={outil.resume} evitement={evitement}>
+  <slot name="head" slot="head" />
+  <div class="bandeau-tp zone-sombre">
+    <div class="conteneur">
+      <p class="etiquette">Travaux pratiques · {chapitres[outil.chapitre].titre}</p>
+      <h1>{outil.titre}</h1>
+      <p class="bandeau-tp__resume">{outil.resume}</p>
+      <dl class="meta">
+        <div><dt>Durée</dt><dd>{outil.duree}</dd></div>
+        <div><dt>Support</dt><dd>{outil.pagesSupport}</dd></div>
+        <div>
+          <dt>{outil.criteres.length > 1 ? 'Critères RGAA' : 'Critère RGAA'}</dt>
+          <dd>{outil.criteres.join(', ')}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+  <div class="conteneur outil">
+    <slot />
+    <details class="note-formateur">
+      <summary>Note pour les formateurs</summary>
+      <p>{outil.consigneFormateur}</p>
+    </details>
+  </div>
+</Base>
+
+<style>
+  .bandeau-tp__resume { font-size: 1.25rem; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-5);
+    margin: var(--e-4) 0 0;
+  }
+  .meta div { display: flex; gap: var(--e-2); }
+  .meta dt { font-weight: 700; }
+  .meta dt::after { content: ' :'; }
+  .meta dd { margin: 0; }
+  .outil { padding-top: var(--e-4); }
+  .note-formateur { margin-top: var(--e-6); }
+</style>

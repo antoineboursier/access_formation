@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import CarteOutil from '../components/CarteOutil.astro';
+import { outils, chapitres, ordreChapitres } from '../data/outils';
+---
+<Base title="Accueil">
+  <section class="accueil zone-sombre" aria-labelledby="titre-accueil">
+    <div class="conteneur accueil__inner">
+      <div>
+        <h1 id="titre-accueil">Les outils de la formation accessibilité</h1>
+        <p class="accueil__intro">
+          Des jeux, des simulations et des démonstrations à faire tester en direct
+          pendant les formations en accessibilité numérique.
+        </p>
+        <p>
+          Chaque outil a une adresse courte, facile à donner à l'oral ou à afficher à l'écran.
+        </p>
+      </div>
+      <svg class="accueil__deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <path d="M150 0v100a50 50 0 0 1-100 0V0" fill="none" stroke="#77aeb9" stroke-width="34" />
+        <circle cx="70" cy="70" r="34" fill="#de171f" />
+      </svg>
+    </div>
+  </section>
+
+  <div class="conteneur">
+    {ordreChapitres.map((ch) => {
+      const liste = outils.filter((o) => o.chapitre === ch);
+      if (!liste.length) return null;
+      return (
+        <section aria-labelledby={`ch-${ch}`}>
+          <h2 id={`ch-${ch}`}>{chapitres[ch].titre}</h2>
+          <p class="texte-doux">{chapitres[ch].description}</p>
+          <ul class="grille" role="list">
+            {liste.map((o) => <li><CarteOutil outil={o} /></li>)}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+
+<style>
+  .accueil {
+    background: var(--petrole);
+    color: var(--blanc);
+    overflow: hidden;
+  }
+  .accueil__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-4);
+    align-items: center;
+    padding-block: var(--e-5);
+  }
+  @media (min-width: 48rem) {
+    .accueil__inner { grid-template-columns: 1fr 12rem; }
+  }
+  .accueil__intro { font-size: 1.375rem; }
+  .accueil__deco { width: 12rem; display: none; }
+  @media (min-width: 48rem) {
+    .accueil__deco { display: block; }
+  }
+  .grille {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .grille > li { display: flex; }
+  .grille > li > :global(*) { flex: 1; }
+</style>

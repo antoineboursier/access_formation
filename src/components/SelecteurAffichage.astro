@@ -1,0 +1,123 @@
+---
+/**
+ * Sélecteur d'affichage (style switcher), support p.142.
+ * Bouton de divulgation + panneau de cases à cocher.
+ * Préférences conservées dans localStorage et appliquées sur <html data-*>.
+ */
+const options = [
+  { cle: 'contraste', valeur: 'renforce', label: 'Contraste renforcé', aide: 'Texte noir sur fond blanc.' },
+  { cle: 'interligne', valeur: 'large', label: 'Interlignage large', aide: 'Plus d\'espace entre les lignes.' },
+  { cle: 'police', valeur: 'lisible', label: 'Police très lisible', aide: 'Verdana, lettres plus espacées.' },
+  { cle: 'animations', valeur: 'off', label: 'Arrêter les animations', aide: 'Coupe les mouvements et les simulations animées.' },
+];
+---
+<div class="affichage">
+  <button type="button" class="affichage__bouton" aria-expanded="false" aria-controls="panneau-affichage">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20V2Zm0 2v16a8 8 0 0 1 0-16Z"/></svg>
+    Affichage
+  </button>
+  <div id="panneau-affichage" class="affichage__panneau" hidden>
+    <fieldset>
+      <legend>Préférences d'affichage</legend>
+      {options.map((o) => (
+        <div class="choix">
+          <input type="checkbox" id={`aff-${o.cle}`} data-cle={o.cle} data-valeur={o.valeur} aria-describedby={`aff-${o.cle}-aide`} />
+          <label for={`aff-${o.cle}`}>
+            {o.label}
+            <span class="aide" id={`aff-${o.cle}-aide`}>{o.aide}</span>
+          </label>
+        </div>
+      ))}
+    </fieldset>
+    <p class="affichage__note">Vos choix sont gardés sur cet appareil.</p>
+  </div>
+</div>
+
+<script>
+  const racine = document.documentElement;
+  const bouton = document.querySelector<HTMLButtonElement>('.affichage__bouton')!;
+  const panneau = document.getElementById('panneau-affichage')!;
+  const cases = panneau.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+
+  const lire = (): Record<string, string> => {
+    try { return JSON.parse(localStorage.getItem('af-affichage') || '{}'); } catch { return {}; }
+  };
+
+  cases.forEach((c) => {
+    c.checked = lire()[c.dataset.cle!] === c.dataset.valeur;
+    c.addEventListener('change', () => {
+      const prefs = lire();
+      const cle = c.dataset.cle!;
+      if (c.checked) {
+        prefs[cle] = c.dataset.valeur!;
+        racine.dataset[cle] = c.dataset.valeur!;
+      } else {
+        delete prefs[cle];
+        delete racine.dataset[cle];
+      }
+      localStorage.setItem('af-affichage', JSON.stringify(prefs));
+      document.dispatchEvent(new CustomEvent('af-affichage', { detail: prefs }));
+    });
+  });
+
+  const fermer = (rendreFocus: boolean) => {
+    panneau.hidden = true;
+    bouton.setAttribute('aria-expanded', 'false');
+    if (rendreFocus) bouton.focus();
+  };
+  bouton.addEventListener('click', () => {
+    const ouvert = bouton.getAttribute('aria-expanded') === 'true';
+    if (ouvert) fermer(false);
+    else {
+      panneau.hidden = false;
+      bouton.setAttribute('aria-expanded', 'true');
+    }
+  });
+  panneau.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fermer(true);
+  });
+  bouton.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panneau.hidden) fermer(true);
+  });
+  document.addEventListener('click', (e) => {
+    const cible = e.target as Node;
+    if (!panneau.hidden && !panneau.contains(cible) && !bouton.contains(cible)) fermer(false);
+  });
+</script>
+
+<style>
+  .affichage { position: relative; }
+  .affichage__bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 2.75rem;
+    padding: 0 var(--e-3);
+    font: inherit;
+    font-weight: 700;
+    color: var(--blanc);
+    background: transparent;
+    border: 2px solid var(--blanc);
+    border-radius: var(--rayon);
+    cursor: pointer;
+  }
+  .affichage__bouton:hover { background: #00525f; }
+  .affichage__bouton[aria-expanded='true'] { background: var(--blanc); color: var(--petrole); }
+  .affichage__panneau {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--e-2));
+    z-index: 50;
+    width: min(22rem, 90vw);
+    padding: var(--e-3);
+    color: var(--texte);
+    background: var(--fond);
+    border: 2px solid var(--petrole);
+    border-radius: var(--rayon);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+    --focus-couleur: var(--petrole);
+    --focus-halo: var(--blanc);
+  }
+  .affichage__panneau fieldset { margin: 0 0 var(--e-2); }
+  .affichage__note { font-size: 0.95rem; color: var(--texte-doux); margin: 0; }
+</style>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { outils, chapitres, ordreChapitres } from '../data/outils';
+---
+<Base title="Espace formateurs">
+  <div class="conteneur">
+    <h1>Espace formateurs</h1>
+    <p>
+      Le déroulé des outils, dans l'ordre des formations, avec l'adresse courte à donner en salle,
+      la durée, les pages du support concernées et la consigne d'animation.
+    </p>
+    <div class="encadre encadre--critere">
+      <p><strong>Astuce.</strong> Les adresses courtes se tapent facilement : donnez simplement le nom du site suivi de l'adresse, par exemple <code>/focus</code>.</p>
+    </div>
+    {ordreChapitres.map((ch) => {
+      const liste = outils.filter((o) => o.chapitre === ch);
+      if (!liste.length) return null;
+      return (
+        <section aria-labelledby={`f-${ch}`}>
+          <h2 id={`f-${ch}`}>{chapitres[ch].titre}</h2>
+          <div class="tableau-defilant" role="region" aria-labelledby={`f-${ch}`} tabindex="0">
+            <table>
+              <caption class="sr-only">Outils du chapitre {chapitres[ch].titre}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Outil</th>
+                  <th scope="col">Adresse</th>
+                  <th scope="col">Durée</th>
+                  <th scope="col">Support</th>
+                  <th scope="col">Consigne d'animation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {liste.map((o) => (
+                  <tr>
+                    <th scope="row"><a href={o.url}>{o.titre}</a></th>
+                    <td><code>{o.url}</code></td>
+                    <td>{o.duree}</td>
+                    <td>{o.pagesSupport}</td>
+                    <td>{o.consigneFormateur}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+
+<style>
+  .tableau-defilant { overflow-x: auto; }
+  .tableau-defilant table { min-width: 48rem; background: var(--blanc); }
+</style>

@@ -1,0 +1,306 @@
+---
+/**
+ * Un niveau du jeu de focus. Généré pour chaque entrée de src/data/focus.ts.
+ */
+import Jeu from '../../layouts/Jeu.astro';
+import { niveaux, objets, totalNiveaux, type Niveau } from '../../data/focus';
+
+export function getStaticPaths() {
+  return niveaux.map((n) => ({ params: { niveau: String(n.numero) }, props: { n } }));
+}
+
+interface Props { n: Niveau }
+const { n } = Astro.props;
+const suivant = n.numero < totalNiveaux ? `/focus/${n.numero + 1}/` : '/focus/fin/';
+const indexCible = n.tuiles.findIndex((t) => t.type === 'cible-evitement');
+const avecOrdre = n.tuiles.some((t) => t.ordre !== undefined);
+---
+<Jeu title={`Niveau ${n.numero} : ${n.titre}`}>
+  <h1 class="niveau-titre">
+    <span class="niveau-titre__num">Niveau {n.numero} sur {totalNiveaux}</span>
+    {n.titre}
+  </h1>
+  <p class="histoire" id="histoire">{n.histoire}</p>
+
+  <div
+    class="plateau"
+    data-focus={n.focus}
+    data-niveau={n.numero}
+    data-suivant={suivant}
+    data-lueur={n.lueurDepart ? '' : undefined}
+    data-grille={n.grille ?? 'normale'}
+  >
+    <div class="grille" role="group" aria-labelledby="histoire">
+      <div class="score" style={avecOrdre ? 'order:0' : undefined}>
+        <span class="score__niveau" aria-hidden="true">Niv. {n.numero}</span>
+        <span class="score__chrono" role="timer" aria-label="Chronomètre">00:00.00</span>
+      </div>
+      {n.tuiles.map((t, i) => {
+        const o = objets[t.objet];
+        const tuile = (
+          <button
+            type="button"
+            id={`tuile-${i}`}
+            class:list={['tuile', `tuile--${t.type}`]}
+            data-type={t.type}
+            tabindex={t.tabindex}
+            style={t.ordre !== undefined ? `order:${t.ordre}` : undefined}
+            autofocus={t.type === 'depart'}
+            aria-describedby={t.type === 'depart' ? 'histoire' : undefined}
+          >
+            <span class="tuile__emoji" aria-hidden="true">{o.emoji}</span>
+            <span class="sr-only">{o.nom}</span>
+            {t.type === 'depart' && <span class="badge">Départ</span>}
+            {t.type === 'arrivee' && <span class="badge badge--arrivee">Arrivée</span>}
+          </button>
+        );
+        if (t.type === 'depart' && n.evitement && indexCible >= 0) {
+          return [tuile, <a class="lien-evitement" href={`#tuile-${indexCible}`}>{n.evitement}</a>];
+        }
+        return tuile;
+      })}
+    </div>
+    {n.bandeau && <div class="bandeau" hidden>{n.bandeau}</div>}
+  </div>
+
+  {n.modale && (
+    <dialog class="modale" aria-labelledby="modale-titre" aria-describedby="modale-texte">
+      <h2 id="modale-titre">{n.modale.titre}</h2>
+      <p id="modale-texte">{n.modale.texte}</p>
+      <div class="modale__actions">
+        <button type="button" class="bouton" data-action="redemarrer">Redémarrer maintenant</button>
+        <button type="button" class="bouton bouton--secondaire" data-action="plus-tard">Plus tard</button>
+      </div>
+    </dialog>
+  )}
+
+  <p class="annonce sr-only" aria-live="polite" aria-atomic="true"></p>
+  <p class="aide-souris" hidden>La souris est désactivée dans le jeu : utilisez le clavier.</p>
+
+  <div class="consignes" aria-label="Commandes">
+    <p><kbd>Tab</kbd> Suivant</p>
+    <p><kbd>Maj</kbd> + <kbd>Tab</kbd> Précédent</p>
+    <p><kbd>Entrée</kbd> Valider</p>
+  </div>
+  <p class="consignes-safari" hidden>Sur Safari, ajoutez la touche <kbd>Option</kbd> à <kbd>Tab</kbd>.</p>
+
+  <div class="tactile" aria-label="Commandes tactiles">
+    <button type="button" class="bouton" data-tactile="precedent">Précédent</button>
+    <button type="button" class="bouton" data-tactile="valider">Valider</button>
+    <button type="button" class="bouton" data-tactile="suivant">Suivant</button>
+  </div>
+</Jeu>
+
+<script src="../../scripts/jeu-focus.ts"></script>
+
+<style>
+  .niveau-titre {
+    font-size: 1.75rem;
+    margin: 0 0 var(--e-2);
+  }
+  .niveau-titre__num {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffd23f;
+  }
+  .histoire {
+    margin: 0 auto var(--e-4);
+    font-size: 1.125rem;
+    color: #e3edef;
+  }
+
+  .plateau {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .plateau:hover { cursor: not-allowed; }
+  .grille {
+    --t: 6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    width: calc(5 * var(--t) + 4 * 1rem);
+    max-width: 100%;
+    position: relative;
+  }
+  @media (max-width: 37.5rem) {
+    .grille { --t: 5rem; width: calc(3 * var(--t) + 2 * 1rem); }
+  }
+  .plateau[data-grille='geante'] .grille { --t: 4rem; gap: 0.75rem; width: calc(8 * var(--t) + 7 * 0.75rem); }
+  @media (max-width: 37.5rem) {
+    .plateau[data-grille='geante'] .grille { --t: 3.5rem; gap: 0.5rem; width: calc(5 * var(--t) + 4 * 0.5rem); }
+  }
+
+  .score, .tuile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--t);
+    height: var(--t);
+    border-radius: 0.5rem;
+  }
+  .score {
+    flex-direction: column;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .score__niveau { font-weight: 700; text-transform: uppercase; }
+  .score__chrono { font-family: var(--police-mono); font-variant-numeric: tabular-nums; }
+  :global(.chrono-masque) .score__chrono { visibility: hidden; }
+
+  .tuile {
+    padding: 0;
+    font: inherit;
+    color: #fff;
+    background: #17353c;
+    border: 3px solid #2c5560;
+    pointer-events: none; /* souris désactivée */
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .tuile__emoji {
+    font-size: calc(var(--t) * 0.55);
+    line-height: 1;
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  }
+  .badge {
+    position: absolute;
+    bottom: -0.6rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: uppercase;
+    border-radius: 1rem;
+    color: #fff;
+    background: #2c5560;
+  }
+  .plateau[data-grille='geante'] .badge { font-size: 0.625rem; }
+
+  /* Le départ montre toujours son focus (comme repère) */
+  .tuile--depart:focus { border-color: #ffd23f; background: #24505a; }
+  .tuile--depart:focus .badge { color: #0c1f24; background: #ffd23f; }
+
+  /* Focus visible (niveaux sans piège de focus) */
+  .plateau[data-focus='visible'] .tuile:focus {
+    border-color: #ffd23f;
+    background: #24505a;
+    box-shadow: 0 0 0 3px #ffd23f !important;
+  }
+  .plateau[data-focus='visible'] .tuile:focus .badge { color: #0c1f24; background: #ffd23f; }
+
+  /* Focus « discret » du niveau 8 : environ 1,2:1 */
+  .plateau[data-focus='faible'] .tuile:focus { border-color: #34646f; }
+
+  /* Mode démonstration (formateurs) : focus forcé, quel que soit le niveau */
+  :global(html.demo-focus) .plateau .tuile:focus,
+  :global(html.demo-focus) .plateau .lien-evitement:focus {
+    outline: 5px solid #ffd23f !important;
+    outline-offset: 4px;
+    z-index: 30;
+  }
+
+  /* Validation */
+  .tuile.est-gagnee { border-color: #6fe39a !important; background: #1d5a3c !important; }
+  .tuile.est-erreur {
+    border-color: #ff8a80 !important;
+    animation: secousse 0.6s ease-in-out;
+  }
+  @keyframes secousse {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-3deg); }
+    40% { transform: translateX(6px) rotate(3deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* Lueur de départ du niveau 2 : la grille s'éclaire une fois, sans clignoter */
+  .plateau.est-lueur .tuile { border-color: #7fb6c2; }
+
+  /* Bandeau qui masque une rangée (niveau 9) */
+  .bandeau {
+    position: absolute;
+    left: -1rem;
+    right: -1rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--e-2) var(--e-3);
+    font-weight: 700;
+    color: #0c1f24;
+    background: #f2f6f7;
+    border-radius: 0.5rem;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+
+  /* Lien d'évitement du niveau 12 : invisible tant qu'il n'a pas le focus */
+  .lien-evitement {
+    position: absolute;
+    top: -3.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(-200%);
+    z-index: 20;
+    padding: var(--e-2) var(--e-4);
+    font-weight: 700;
+    color: #0c1f24 !important;
+    background: #ffd23f;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .lien-evitement:focus {
+    transform: translateX(-50%);
+    opacity: 1;
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .plateau[data-grille='geante'] { margin-top: 4rem; }
+
+  /* Modale du niveau 11 */
+  .modale {
+    max-width: 28rem;
+    padding: var(--e-4);
+    color: var(--petrole);
+    background: #fff;
+    border: 0;
+    border-radius: var(--rayon);
+    text-align: left;
+    --focus-couleur: var(--petrole);
+    --focus-halo: #fff;
+  }
+  .modale::backdrop { background: rgb(0 0 0 / 0.7); }
+  .modale h2 { margin-top: 0; }
+  .modale__actions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+
+  .aide-souris {
+    margin: var(--e-3) auto 0;
+    font-weight: 700;
+    color: #ffd23f;
+  }
+  .consignes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--e-2) var(--e-4);
+    margin-top: var(--e-5);
+    color: #c9d9dc;
+  }
+  .consignes p { margin: 0; }
+  .tactile { display: none; }
+  @media (pointer: coarse) {
+    .tactile {
+      display: flex;
+      justify-content: center;
+      gap: var(--e-2);
+      margin-top: var(--e-3);
+    }
+    .tactile .bouton { touch-action: manipulation; user-select: none; }
+  }
+</style>

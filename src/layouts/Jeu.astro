@@ -1,0 +1,88 @@
+---
+/**
+ * Gabarit du jeu de focus : ambiance sombre, en-tête minimal.
+ * Peu d'éléments focalisables hors de la grille, pour que les détours
+ * (Maj + Tab) restent jouables.
+ */
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Jeu de focus clavier : atteindre la machine à café à travers des pièges.' } = Astro.props;
+---
+<!doctype html>
+<html lang="fr" class="jeu-page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} - Jeu de focus - Access Formation</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        var p = JSON.parse(localStorage.getItem('af-affichage') || '{}');
+        for (var k in p) document.documentElement.dataset[k] = p[k];
+        if (sessionStorage.getItem('af-focus-demo') === '1') document.documentElement.classList.add('demo-focus');
+        if (sessionStorage.getItem('af-focus-chrono') === 'masque') document.documentElement.classList.add('chrono-masque');
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="zone-sombre">
+    <header class="jeu-entete">
+      <a href="/">Access Formation</a>
+      <span class="jeu-entete__nom" aria-hidden="true">Jeu de focus</span>
+      <a href="/focus/">Quitter le jeu</a>
+    </header>
+    <main id="contenu" class="jeu-main">
+      <slot />
+    </main>
+    <footer class="jeu-pied">
+      <p>Principe inspiré d'<span lang="en">Hocus :focus</span>, de Rémi Parmentier. Thème et niveaux originaux.</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  .jeu-page body {
+    background: #0c1f24;
+    color: #f2f6f7;
+  }
+  .jeu-page a { color: #ffffff; }
+  .jeu-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-2) var(--e-4);
+    padding: var(--e-2) var(--e-4);
+    border-bottom: 1px solid #2c5560;
+  }
+  .jeu-entete a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+  }
+  .jeu-entete__nom {
+    font-family: var(--police-titre);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffd23f;
+  }
+  .jeu-main {
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: var(--e-4) var(--e-3) var(--e-5);
+    text-align: center;
+  }
+  .jeu-pied {
+    text-align: center;
+    padding: var(--e-3);
+    font-size: 0.95rem;
+    color: #c9d9dc;
+  }
+</style>

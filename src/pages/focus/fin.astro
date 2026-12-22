@@ -1,0 +1,103 @@
+---
+import Jeu from '../../layouts/Jeu.astro';
+import { niveaux } from '../../data/focus';
+---
+<Jeu title="Fin du jeu et corrigés">
+  <h1 class="fin-titre">Le café est servi.</h1>
+  <p class="fin-sous-titre">Il est froid, mais vous l'avez mérité.</p>
+  <p class="fin-total" id="total" aria-live="polite">Temps total : calcul en cours…</p>
+  <p class="fin-message">
+    Sur le web, ces pièges ne sont pas un jeu. Ils bloquent chaque jour les personnes qui naviguent au clavier,
+    avec une commande vocale, un contacteur ou un lecteur d'écran.
+  </p>
+  <p>
+    <a class="bouton" href="/focus/1/" id="rejouer">Rejouer depuis le niveau 1</a>
+  </p>
+
+  <section class="corriges" aria-labelledby="titre-corriges">
+    <h2 id="titre-corriges">Les corrigés, niveau par niveau</h2>
+    <table class="temps">
+      <caption>Vos temps par niveau</caption>
+      <thead>
+        <tr><th scope="col">Niveau</th><th scope="col">Piège</th><th scope="col">Temps</th></tr>
+      </thead>
+      <tbody>
+        {niveaux.map((n) => (
+          <tr>
+            <th scope="row">{n.numero}</th>
+            <td>{n.titre}</td>
+            <td data-temps={n.numero}>Non joué</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    {niveaux.map((n) => (
+      <details>
+        <summary>Niveau {n.numero} : {n.titre}</summary>
+        <h3 class="sr-only">Corrigé du niveau {n.numero}</h3>
+        <p><strong>Le problème.</strong> {n.corrige.probleme}</p>
+        {n.corrige.code && (
+          <>
+            <p>Le code fautif :</p>
+            <pre><code>{n.corrige.code}</code></pre>
+          </>
+        )}
+        <p><strong>La bonne pratique.</strong> {n.corrige.correction}</p>
+        {n.corrige.codeCorrige && (
+          <>
+            <p>Le code corrigé :</p>
+            <pre><code>{n.corrige.codeCorrige}</code></pre>
+          </>
+        )}
+        <p class="reference">Référence : {n.corrige.reference}</p>
+      </details>
+    ))}
+  </section>
+
+  <p><a href="/focus/">Retour à la présentation du jeu</a> · <a href="/">Tous les outils</a></p>
+</Jeu>
+
+<script>
+  const formater = (ms: number) => {
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const c = Math.floor((ms % 1000) / 10);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(c).padStart(2, '0')}`;
+  };
+  let temps: Record<string, number> = {};
+  try { temps = JSON.parse(sessionStorage.getItem('af-focus-temps') || '{}'); } catch { /* rien */ }
+  let total = 0;
+  let joues = 0;
+  document.querySelectorAll<HTMLElement>('[data-temps]').forEach((td) => {
+    const t = temps[td.dataset.temps!];
+    if (typeof t === 'number') {
+      td.textContent = formater(t);
+      total += t;
+      joues++;
+    }
+  });
+  const totalEl = document.getElementById('total')!;
+  totalEl.textContent = joues
+    ? `Temps total : ${formater(total)} (${joues} niveau${joues > 1 ? 'x' : ''} joué${joues > 1 ? 's' : ''}).`
+    : 'Aucun temps enregistré pour cette partie.';
+  document.getElementById('rejouer')?.addEventListener('click', () => sessionStorage.removeItem('af-focus-temps'));
+</script>
+
+<style>
+  .fin-titre { font-size: 2.5rem; margin-bottom: 0; }
+  .fin-sous-titre { font-size: 1.25rem; color: #ffd23f; }
+  .fin-total { font-size: 1.375rem; font-weight: 700; font-family: var(--police-mono); }
+  .fin-message { margin-inline: auto; }
+  .corriges { text-align: left; margin-top: var(--e-5); }
+  .temps { margin-bottom: var(--e-4); color: #f2f6f7; }
+  .temps caption { color: #f2f6f7; }
+  .temps th { background: #17353c; color: #f2f6f7; }
+  .temps th, .temps td { border-bottom-color: #2c5560; }
+  .corriges details { background: #10292f; border-color: #2c5560; color: #f2f6f7; }
+  .corriges details[open] summary { border-bottom-color: #2c5560; }
+  .reference { color: #c9d9dc; font-size: 0.95rem; }
+  .corriges code { background: #17353c; color: #f2f6f7; }
+  .corriges pre { background: #061418; border: 1px solid #2c5560; }
+  .corriges pre code { background: none; }
+</style>
