@@ -4,6 +4,29 @@ Entrées les plus récentes en haut. Format : date, ce qui a été fait, décisi
 
 ---
 
+## 22/12/2026 (fin de journée) - Acme, simulateur, parcours, typo, diaporama
+
+**Fait**
+
+- Faux site Acme Corp (charte propre), liens d'évitement en trois versions, panneau du lecteur d'écran, simulateur de handicaps.
+- Parcours du combattant : tunnel d'achat en cinq étapes (daltonisme, dyslexie, attention et anxiété, tremblements, cécité), bouton « passer » après deux erreurs ou 40 s, Échap coupe les animations, débriefing avec corrections et références.
+- Testeur de typographie : police système, Google Fonts ou fichier local ; verdict calculé par comparaison de glyphes en canevas (I/l/1, O/0, rn/m, b/d et p/q miroirs, hauteur d'x) ; comparaison avec des polices de référence.
+- Prototype du module diaporama : données séparées du thème, étapes au clic, variantes Antoine et Mathieu, thèmes Urbilog et neutre, notes, vue présentateur synchronisée, vidéo sous-titrée, mode lecture.
+- Diaporama : cadre fixe 16:9 (tout est proportionnel à la scène, rien ne se réorganise, rien ne dépasse). En mode préparation, une diapositive qui déborde est signalée pour être scindée. Le plein écran garde le format avec des bandes noires.
+- Correctif global : l'attribut hidden l'emporte sur les display des composants.
+- Build complet : 29 pages.
+
+**Décidé**
+
+- Le diaporama doit se comporter comme des diapositives (format imposé), pas comme des pages web à faire défiler. Seul le mode lecture se réorganise librement.
+
+**À faire**
+
+- Analyser la structure réelle des diapositives (gabarits récurrents) pour définir les mises en page du module.
+- Tests Playwright et axe, déploiement Vercel, mise à jour de CHARTE.md (valeurs #4A5C60, #A8101A, charte Acme).
+
+---
+
 ## 22/12/2026 (suite) - Validation et analyse d'Hocus :focus
 
 **Fait**

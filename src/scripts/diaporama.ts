@@ -80,9 +80,23 @@ if (racine) {
     const n = d.querySelector('.diapo__notes');
     notesTexte.textContent = n?.textContent || 'Pas de note pour cette diapositive.';
     if (presentateur) majPresentateur(visibles, d, liste);
+    verifierCadre(d);
 
     history.replaceState(null, '', `${location.search}#${indice + 1}${position ? '.' + position : ''}`);
     if (diffuser) canal?.postMessage({ indice, position, formateur });
+  };
+
+  /* ---------- Cadre fixe : une diapositive ne déborde jamais ---------- */
+  // Le format est imposé (16:9, tailles proportionnelles à la scène). Si le contenu ne tient pas,
+  // c'est le signe qu'il faut le scinder en deux diapositives : on le signale en préparation.
+  const alerteCadre = racine.querySelector<HTMLElement>('[data-alerte-cadre]');
+  const verifierCadre = (d: HTMLElement) => {
+    if (document.body.classList.contains('mode-lecture')) return;
+    requestAnimationFrame(() => {
+      const deborde = d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1;
+      d.classList.toggle('deborde', deborde);
+      if (alerteCadre) alerteCadre.hidden = !deborde || formateur !== 'tous';
+    });
   };
 
   const aller = (nouvelIndice: number, nouvellePosition: number) => {

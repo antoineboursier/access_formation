@@ -62,6 +62,7 @@ const total = diaporama.diapositives.length;
           <p>Étapes révélées : <strong data-etape-info>aucune</strong></p>
           <p>Diapositive suivante : <strong data-prochaine></strong></p>
         </div>
+        <p class="diapo-alerte-cadre" data-alerte-cadre hidden role="status">Cette diapositive déborde du cadre : scindez son contenu en deux diapositives.</p>
         <div class="diapo-scene" role="region" aria-label="Diapositives" aria-describedby="aide-raccourcis">
           {diaporama.diapositives.map((d, i) => <Diapo d={d} index={i} total={total} />)}
         </div>

@@ -103,13 +103,13 @@ Classées selon le plan de la formation. Chaque idée vise une page TP (terracot
 | Simulateur de daltonisme | p.47-48, p.171 | Filtres protanope, deutéranope, tritanope, niveaux de gris appliqués sur n'importe quelle démo du site |
 | « Qu'est-ce qui cloche ? » couleur seule | p.168, p.175 à 180 | Exemples interactifs où l'info n'est portée que par la couleur, avec filtre daltonisme pour révéler le problème |
 | Graphique accessible | p.169 à 173 | Même graphique : couleurs seules, puis textures, légende lettrée, tableau de données alternatif |
-| « Devine l'image » | p.152 à 155 | On n'entend que l'alternative vocalisée (synthèse vocale du navigateur) et on devine l'image, puis révélation. Exemples recréés par nous (pas de captures de sites tiers) |
+| « Devine l'image » (rejetée le 22/12) | p.152 à 155 | On n'entend que l'alternative vocalisée (synthèse vocale du navigateur) et on devine l'image, puis révélation. Exemples recréés par nous (pas de captures de sites tiers) |
 | « Que mettre en alt ? » | p.160-161 | Une image, un contexte : chacun propose son alt, comparaison avec la bonne réponse et explication décorative / informative |
 | Quiz pictos sans libellé | p.198 à 203 | Barre d'icônes sans texte : que signifie chaque picto ? Vote, puis révélation |
-| Bac à sable lisibilité | p.187 à 193 | Curseurs et bascules : justifié, italique, capitales, interlignage, largeur de ligne (75 car.), graisses, Luciole / OpenDyslexic |
+| Bac à sable lisibilité (rejetée : le testeur de typo suffit) | p.187 à 193 | Curseurs et bascules : justifié, italique, capitales, interlignage, largeur de ligne (75 car.), graisses, Luciole / OpenDyslexic |
 | Simulateur de lecture « dys » | p.189 | Texte dont les lettres se mélangent légèrement, pour faire ressentir l'effort (avec avertissement et pause) |
 | Atelier FALC | p.194-195 | Texte « à la Adobe » à réécrire en FALC, comparaison avec une proposition et la grille d'évaluation |
-| Formulaire à réparer | p.218 à 232 | Formulaire cassé (placeholder comme label, obligatoires en fin, erreurs en couleur seule) à tester au clavier, puis version corrigée |
+| Formulaire à réparer (rejetée : difficile sans NVDA ; repris en partie dans le parcours du combattant) | p.218 à 232 | Formulaire cassé (placeholder comme label, obligatoires en fin, erreurs en couleur seule) à tester au clavier, puis version corrigée |
 | Tableaux simple / complexe | p.234 à 239 | Exploration d'un tableau avec ses en-têtes vocalisés, avec et sans `caption` / `th` |
 | Contrôle des animations | p.247-251 | Carrousel auto sans pause vs avec pause, respect de `prefers-reduced-motion` |
 | Jeu « attrape la cible » | p.119 à 122 | Cliquer des boutons de 24 px puis 44 px, avec tremblement simulé du pointeur (motricité fine, loi de Fitts). Score comparé |
@@ -153,3 +153,13 @@ Compléments de l'utilisateur pour cet audit :
 - **Thème graphique interchangeable** : séparer complètement le contenu du design, pour pouvoir changer de charte selon le contexte de diffusion. Les jetons de couleur et de typographie sont déjà isolés dans `src/styles/global.css` : c'est la base d'un système de thèmes.
 - **Variantes par formateur** : chaque formateur (Antoine, Mathieu) a sa version de certaines diapositives (éléments ajoutés, cachés ou affichés), comme dans Google Slides, sans dupliquer toute la formation.
 - **Développement à plusieurs** : Mathieu doit pouvoir contribuer sur le dépôt GitHub (l'inviter comme collaborateur).
+
+## Retenues et réalisées le 22/12
+
+- Faux site Acme Corp avec sa charte, liens d'évitement personnalisés : fait (/liens-evitement/).
+- Panneau « ce que dit le lecteur d'écran » : fait (/lecteur-ecran/).
+- Simulateur de handicaps sur Acme : fait (/simulateur/).
+- Parcours du combattant : fait (/parcours/).
+- Testeur de typographie avec verdict : fait (/typo/).
+- Module diaporama : prototype (/diaporama/), à juger avant d'aller plus loin.
+- Panier pour chien en 3 versions : en attente des exemples de l'utilisateur.
