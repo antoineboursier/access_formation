@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import { diaporamas } from '../../data/diaporamas/demo';
+---
+<Base title="Module diaporama (prototype)">
+  <div class="conteneur">
+    <h1>Module diaporama <span class="texte-doux">(prototype)</span></h1>
+    <p>
+      Un essai pour transformer les supports de formation en pages web, sans perdre le rythme de l'animation :
+      chaque appui sur la flèche fait apparaître l'élément suivant, comme les animations « au clic » de Google Slides.
+    </p>
+
+    <h2>Ce que le prototype permet de tester</h2>
+    <ul>
+      <li><strong>Le rythme clic par clic</strong> : flèches, Espace, télécommande de présentation.</li>
+      <li><strong>Les variantes par formateur</strong> : choisissez Antoine ou Mathieu, certains blocs changent (diapositive 4, dernière étape).</li>
+      <li><strong>Le thème interchangeable</strong> : le contenu ne contient aucune couleur, le thème s'applique à l'affichage.</li>
+      <li><strong>Les notes et la vue présentateur</strong> : une seconde fenêtre avec chrono, notes et diapositive suivante, synchronisée avec la première.</li>
+      <li><strong>La vidéo</strong> : lecteur natif, sous-titres et transcription.</li>
+      <li><strong>Le mode lecture</strong> : tout le diaporama d'un coup, comme un document, pour réviser ou pour les technologies d'assistance.</li>
+      <li><strong>Les liens vers les outils</strong> : une diapositive de travaux pratiques ouvre l'exercice correspondant.</li>
+    </ul>
+
+    <h2>Les diaporamas</h2>
+    <ul>
+      {diaporamas.map((d) => (
+        <li><a href={`/diaporama/${d.slug}/`}>{d.titre}</a> : {d.description}</li>
+      ))}
+    </ul>
+
+    <h2>Comment c'est construit</h2>
+    <ul>
+      <li>Les diapositives sont décrites en données (<code>src/data/diaporamas/</code>) : titre, blocs, étape d'apparition, formateur concerné, notes.</li>
+      <li>Le rendu (<code>src/components/diaporama/Diapo.astro</code>) ne connaît pas les couleurs.</li>
+      <li>Les thèmes sont de simples listes de variables (<code>src/styles/diaporama.css</code>).</li>
+      <li>Le contrôleur (<code>src/scripts/diaporama.ts</code>) gère les étapes, les variantes et la synchronisation.</li>
+      <li>Piste pour la suite : importer automatiquement les supports depuis un export PowerPoint de Google Slides, qui contient l'ordre des animations.</li>
+    </ul>
+  </div>
+</Base>

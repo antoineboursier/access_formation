@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Module diaporama (prototype)
+   1. Thèmes : uniquement des variables. Ajouter un thème = ajouter un bloc.
+   2. Mise en page : scène 16:9 qui s'adapte à l'écran (unités cqi).
+   ========================================================================== */
+
+/* ---------- 1. Thèmes ---------- */
+[data-theme='urbilog'] {
+  --d-fond: #ffffff;
+  --d-texte: #003a46;
+  --d-texte-doux: #4a5c60;
+  --d-accent: #a8101a;
+  --d-accent-deco: #de171f;
+  --d-section-fond: #003a46;
+  --d-section-texte: #ffffff;
+  --d-section-doux: #77aeb9;
+  --d-tp-fond: #a8462d;
+  --d-tp-texte: #ffffff;
+  --d-couverture-fond: #faf8fc;
+  --d-critere-fond: #eeeeee;
+  --d-police-titre: Tahoma, Verdana, 'Segoe UI', sans-serif;
+  --d-police-texte: Arial, Helvetica, sans-serif;
+  --d-deco-arche: #003a46;
+  --d-deco-disque: #de171f;
+  --d-focus: #003a46;
+}
+[data-theme='neutre'] {
+  --d-fond: #fbfaf7;
+  --d-texte: #1e2a35;
+  --d-texte-doux: #4b5866;
+  --d-accent: #0d6b62;
+  --d-accent-deco: #e0a526;
+  --d-section-fond: #1e2a35;
+  --d-section-texte: #ffffff;
+  --d-section-doux: #f2c66d;
+  --d-tp-fond: #0d6b62;
+  --d-tp-texte: #ffffff;
+  --d-couverture-fond: #f1ede4;
+  --d-critere-fond: #ebe6da;
+  --d-police-titre: Georgia, 'Times New Roman', serif;
+  --d-police-texte: 'Segoe UI', system-ui, sans-serif;
+  --d-deco-arche: #0d6b62;
+  --d-deco-disque: #e0a526;
+  --d-focus: #1e2a35;
+}
+
+/* ---------- 2. Page ---------- */
+.diapo-page {
+  background: #0b0d0f;
+  color: #fff;
+  min-height: 100vh;
+}
+.diapo-page main { display: flex; flex-direction: column; align-items: center; gap: var(--e-3); padding: var(--e-3); }
+
+/* Barre d'outils */
+.diapo-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: #16191d;
+  border-bottom: 1px solid #2b3036;
+  --focus-couleur: #fff;
+  --focus-halo: #16191d;
+}
+.diapo-barre a, .diapo-barre label { color: #fff; }
+.diapo-barre__titre { font-weight: 700; margin: 0 auto 0 0; }
+.diapo-barre__groupe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.diapo-barre select { min-height: 2.75rem; }
+.diapo-barre .bouton { color: #16191d; background: #fff; border-color: #fff; padding-inline: var(--e-3); }
+.diapo-barre .bouton:hover { background: #dfe3e6; }
+.diapo-barre .bouton[aria-pressed='true'] { color: #fff; background: #3a4f63; border-color: #fff; }
+.diapo-compteur { font-family: var(--police-mono); font-weight: 700; min-width: 7ch; text-align: center; }
+
+/* Scène 16:9 : la taille de tout le texte suit la largeur de la scène */
+.diapo-scene {
+  position: relative;
+  width: min(100%, calc((100vh - 9rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+  background: var(--d-fond);
+}
+.diapo-scene:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+
+.diapo {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 5cqi 6cqi;
+  font-family: var(--d-police-texte);
+  font-size: 2.2cqi;
+  line-height: 1.45;
+  color: var(--d-texte);
+  background: var(--d-fond);
+  --focus-couleur: var(--d-focus);
+  --focus-halo: #fff;
+}
+.diapo.est-active { display: flex; }
+.diapo__corps { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1.6cqi; width: 100%; }
+.diapo__titre {
+  margin: 0 0 1cqi;
+  font-family: var(--d-police-titre);
+  font-size: 4.2cqi;
+  line-height: 1.15;
+  color: inherit;
+}
+.diapo__sous-titre { margin: 0; font-size: 2.4cqi; color: var(--d-texte-doux); }
+.diapo p, .diapo li { max-width: 60ch; margin: 0; }
+.diapo__texte--grand { font-size: 2.8cqi; }
+.diapo__liste { margin: 0; padding-left: 1.2em; display: grid; gap: 1cqi; }
+.diapo__liste li::marker { color: var(--d-accent); }
+.diapo__critere {
+  padding: 1.6cqi 2cqi;
+  font-size: 1.9cqi;
+  background: var(--d-critere-fond);
+  border-radius: 1cqi;
+  max-width: 70ch;
+}
+.diapo__outil { display: flex; flex-direction: column; gap: 0.5cqi; }
+.diapo__outil a {
+  align-self: flex-start;
+  padding: 1cqi 2cqi;
+  font-weight: 700;
+  color: var(--d-tp-fond);
+  background: #fff;
+  border-radius: 0.8cqi;
+}
+.diapo__outil-consigne { font-size: 1.7cqi; }
+.diapo__clavier {
+  list-style: none;
+  margin: 1cqi 0 0;
+  padding: 2cqi;
+  display: grid;
+  gap: 1cqi;
+  border: 0.25cqi dashed currentColor;
+  border-radius: 1.2cqi;
+  max-width: 34cqi;
+}
+.diapo kbd { font-size: 0.9em; }
+
+/* Étapes : réservent leur place (comme une animation « apparaître »), invisibles tant qu'elles ne sont pas révélées */
+.diapo [data-etape] { transition: opacity 0.35s ease; }
+.diapo [data-etape].est-cachee { visibility: hidden; opacity: 0; }
+/* Variantes réservées à un autre formateur : retirées complètement */
+.diapo .hors-formateur { display: none !important; }
+
+/* Mises en page */
+.diapo--couverture { align-items: center; background: var(--d-couverture-fond); }
+.diapo--couverture .diapo__corps { max-width: 55%; margin-left: auto; }
+.diapo--couverture .diapo__titre { font-size: 5.4cqi; }
+.diapo__deco { position: absolute; left: -4cqi; top: -10cqi; width: 46cqi; height: auto; }
+.diapo__deco-arche { stroke: var(--d-deco-arche); }
+.diapo__deco-disque { fill: var(--d-deco-disque); }
+
+.diapo--section { align-items: center; justify-content: center; text-align: center; color: var(--d-section-texte); background: var(--d-section-fond); --focus-couleur: #fff; --focus-halo: var(--d-section-fond); }
+.diapo--section .diapo__corps { align-items: center; }
+.diapo--section .diapo__titre { text-transform: uppercase; letter-spacing: 0.04em; }
+.diapo__sommaire { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8cqi; color: var(--d-section-doux); }
+.diapo__sommaire li[aria-current] { color: var(--d-section-texte); font-weight: 700; }
+.diapo__sommaire li[aria-current]::after {
+  content: '';
+  display: block;
+  width: 0.9cqi;
+  height: 0.9cqi;
+  margin: 0.6cqi auto 0;
+  border-radius: 50%;
+  background: var(--d-accent-deco);
+}
+
+.diapo--tp { color: var(--d-tp-texte); background: var(--d-tp-fond); --focus-couleur: #fff; --focus-halo: var(--d-tp-fond); }
+.diapo--tp a { color: var(--d-tp-fond); }
+
+.diapo--citation { align-items: center; justify-content: center; color: var(--d-section-texte); background: var(--d-section-fond); }
+.diapo__citation { margin: 0; text-align: center; }
+.diapo__citation blockquote { margin: 0; font-family: var(--d-police-titre); font-size: 4cqi; font-weight: 700; line-height: 1.3; }
+.diapo__citation p { max-width: 30ch; margin: 0 auto; }
+
+.diapo__video { margin: 0; display: grid; gap: 0.8cqi; justify-items: start; }
+.diapo__video video { width: 62cqi; max-width: 100%; border-radius: 0.8cqi; background: #000; }
+.diapo__video figcaption { font-size: 1.7cqi; color: var(--d-texte-doux); }
+.diapo__transcription { font-size: 1.7cqi; color: var(--d-texte); background: transparent; border-color: currentColor; }
+.diapo__transcription > * { margin-inline: 1.5cqi; }
+
+/* Notes du présentateur */
+.diapo-notes {
+  width: min(100%, 60rem);
+  padding: var(--e-3) var(--e-4);
+  color: #fff;
+  background: #16191d;
+  border: 1px solid #2b3036;
+  border-radius: var(--rayon);
+}
+.diapo-notes h2 { margin: 0 0 var(--e-2); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: #c8d0d6; }
+.diapo-notes p { margin: 0; font-size: 1.25rem; }
+.diapo-aide { width: min(100%, 60rem); color: #c8d0d6; font-size: 0.95rem; }
+.diapo-aide summary { color: #fff; }
+.diapo-aide details { background: #16191d; border-color: #2b3036; color: #fff; }
+
+/* Vue présentateur */
+.vue-presentateur .diapo-scene { width: min(100%, calc((100vh - 22rem) * 16 / 9)); }
+.presentateur-infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-5);
+  width: min(100%, 60rem);
+  font-size: 1.125rem;
+}
+.presentateur-infos strong { font-family: var(--police-mono); }
+
+/* Mode lecture : tout le diaporama comme un document, toutes les étapes visibles */
+.mode-lecture .diapo-scene { aspect-ratio: auto; overflow: visible; background: none; box-shadow: none; width: min(100%, 70rem); container-type: inline-size; }
+.mode-lecture .diapo { position: relative; inset: auto; display: flex; margin-bottom: var(--e-4); border-radius: 0.5rem; min-height: 40cqi; }
+.mode-lecture .diapo [data-etape].est-cachee { visibility: visible; opacity: 1; }

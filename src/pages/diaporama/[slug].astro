@@ -1,0 +1,95 @@
+---
+/**
+ * Lecteur de diaporama (prototype). Une page par diaporama.
+ * ?vue=presentateur ouvre la vue présentateur, synchronisée avec la vue principale.
+ */
+import '../../styles/global.css';
+import '../../styles/diaporama.css';
+import Diapo from '../../components/diaporama/Diapo.astro';
+import { diaporamas } from '../../data/diaporamas/demo';
+import type { Diaporama } from '../../diaporama/types';
+import { formateurs } from '../../diaporama/types';
+
+export function getStaticPaths() {
+  return diaporamas.map((d) => ({ params: { slug: d.slug }, props: { diaporama: d } }));
+}
+interface Props { diaporama: Diaporama }
+const { diaporama } = Astro.props;
+const total = diaporama.diapositives.length;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{diaporama.titre} - Diaporama - Access Formation</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="diapo-page zone-sombre">
+    <div data-diaporama={diaporama.slug} data-theme="urbilog">
+      <header class="diapo-barre">
+        <a href="/diaporama/">Tous les diaporamas</a>
+        <p class="diapo-barre__titre">{diaporama.titre}</p>
+        <div class="diapo-barre__groupe" role="group" aria-label="Navigation">
+          <button type="button" class="bouton" data-action="precedent">Précédent</button>
+          <span class="diapo-compteur" data-compteur role="status">1 / {total}</span>
+          <button type="button" class="bouton" data-action="suivant">Suivant</button>
+        </div>
+        <div class="diapo-barre__groupe">
+          <label for="choix-formateur">Formateur</label>
+          <select id="choix-formateur" data-choix-formateur>
+            <option value="tous">Tous (préparation)</option>
+            {Object.entries(formateurs).map(([v, nom]) => <option value={v}>{nom}</option>)}
+          </select>
+          <label for="choix-theme">Thème</label>
+          <select id="choix-theme" data-choix-theme>
+            <option value="urbilog">Urbilog</option>
+            <option value="neutre">Neutre</option>
+          </select>
+        </div>
+        <div class="diapo-barre__groupe">
+          <button type="button" class="bouton" data-bascule="notes" aria-pressed="false">Notes</button>
+          <button type="button" class="bouton" data-bascule="lecture" aria-pressed="false">Mode lecture</button>
+          <button type="button" class="bouton" data-action="plein-ecran">Plein écran</button>
+          <a href={`/diaporama/${diaporama.slug}/?vue=presentateur`} target="_blank" rel="noopener">Vue présentateur<span class="sr-only"> (nouvelle fenêtre)</span></a>
+        </div>
+      </header>
+
+      <main id="contenu">
+        <div class="presentateur-infos" aria-label="Informations présentateur">
+          <p>Temps écoulé : <strong data-chrono>00:00</strong></p>
+          <p>Étapes révélées : <strong data-etape-info>aucune</strong></p>
+          <p>Diapositive suivante : <strong data-prochaine></strong></p>
+        </div>
+        <div class="diapo-scene" role="region" aria-label="Diapositives" aria-describedby="aide-raccourcis">
+          {diaporama.diapositives.map((d, i) => <Diapo d={d} index={i} total={total} />)}
+        </div>
+        <section class="diapo-notes" data-notes hidden aria-labelledby="titre-notes">
+          <h2 id="titre-notes">Notes du présentateur</h2>
+          <p data-notes-texte></p>
+        </section>
+        <div class="diapo-aide">
+          <details>
+            <summary>Raccourcis clavier</summary>
+            <ul id="aide-raccourcis">
+              <li><kbd>Flèche droite</kbd>, <kbd>Espace</kbd> ou <kbd>Page suivante</kbd> : élément ou diapositive suivante.</li>
+              <li><kbd>Flèche gauche</kbd> ou <kbd>Page précédente</kbd> : retour en arrière.</li>
+              <li><kbd>Début</kbd> et <kbd>Fin</kbd> : première et dernière diapositive.</li>
+              <li><kbd>N</kbd> : notes. <kbd>F</kbd> : plein écran (<kbd>Échap</kbd> pour sortir).</li>
+              <li>Les télécommandes de présentation envoient les touches Page suivante et Page précédente : elles fonctionnent.</li>
+            </ul>
+          </details>
+        </div>
+        <p class="sr-only" data-annonce aria-live="polite" aria-atomic="true"></p>
+      </main>
+    </div>
+    <script src="../../scripts/diaporama.ts"></script>
+  </body>
+</html>
+
+<style>
+  .presentateur-infos { display: none; }
+  :global(.vue-presentateur) .presentateur-infos { display: flex; }
+  .presentateur-infos p { margin: 0; }
+</style>

@@ -1,0 +1,111 @@
+---
+/**
+ * Rendu d'une diapositive. Aucune couleur ici : tout vient du thème.
+ * Les blocs à révéler portent data-etape ; les variantes data-pour.
+ */
+import type { Diapositive } from '../../diaporama/types';
+
+interface Props { d: Diapositive; index: number; total: number }
+const { d, index, total } = Astro.props;
+
+const attrs = (etape?: number, pour?: string[]) => ({
+  'data-etape': etape && etape > 0 ? String(etape) : undefined,
+  'data-pour': pour?.length ? pour.join(' ') : undefined,
+});
+const lienExterne = (href: string) => href.startsWith('/');
+---
+<section
+  class:list={['diapo', `diapo--${d.mise}`]}
+  id={`diapo-${index + 1}`}
+  data-index={index}
+  data-pour={d.pour?.join(' ')}
+  aria-roledescription="diapositive"
+  aria-label={`${index + 1} sur ${total} : ${d.titre}`}
+>
+  {d.mise === 'couverture' && (
+    <svg class="diapo__deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <path d="M150 0v100a50 50 0 0 1-100 0V0" fill="none" class="diapo__deco-arche" stroke-width="34" />
+      <circle cx="70" cy="70" r="34" class="diapo__deco-disque" />
+    </svg>
+  )}
+
+  <div class="diapo__corps">
+    {d.mise === 'citation' ? <h2 class="sr-only">{d.titre}</h2> : <h2 class="diapo__titre">{d.titre}</h2>}
+    {d.sousTitre && <p class="diapo__sous-titre">{d.sousTitre}</p>}
+
+    {d.sommaire && (
+      <ol class="diapo__sommaire">
+        {d.sommaire.elements.map((e, i) => (
+          <li aria-current={i === d.sommaire!.actif ? 'step' : undefined}>{e}</li>
+        ))}
+      </ol>
+    )}
+
+    {d.blocs.map((b) => {
+      const a = attrs(b.etape, b.pour);
+      switch (b.type) {
+        case 'texte':
+          return <p class:list={['diapo__texte', { 'diapo__texte--grand': b.taille === 'grande' }]} {...a}>{b.texte}</p>;
+        case 'liste': {
+          const Liste = b.numerotee ? 'ol' : 'ul';
+          return (
+            <Liste class="diapo__liste" {...a}>
+              {b.elements.map((e) => <li {...attrs(e.etape, e.pour)}>{e.texte}</li>)}
+            </Liste>
+          );
+        }
+        case 'critere':
+          return <p class="diapo__critere" {...a}><strong>Critère {b.numero}.</strong> {b.texte}</p>;
+        case 'citation':
+          return (
+            <figure class="diapo__citation" {...a}>
+              <blockquote><p>« {b.texte} »</p></blockquote>
+              {b.auteur && <figcaption>{b.auteur}</figcaption>}
+            </figure>
+          );
+        case 'image':
+          return (
+            <figure class="diapo__image" {...a}>
+              <img src={b.src} alt={b.alt} />
+              {b.legende && <figcaption>{b.legende}</figcaption>}
+            </figure>
+          );
+        case 'video':
+          return (
+            <figure class="diapo__video" {...a}>
+              <video controls preload="metadata" playsinline aria-label={b.titre}>
+                <source src={b.src} type="video/mp4" />
+                {b.sousTitres && <track kind="captions" src={b.sousTitres} srclang="fr" label="Français" default />}
+              </video>
+              <figcaption>{b.titre}</figcaption>
+              {b.transcription && (
+                <details class="diapo__transcription">
+                  <summary>Transcription</summary>
+                  <p>{b.transcription}</p>
+                </details>
+              )}
+            </figure>
+          );
+        case 'outil':
+          return (
+            <p class="diapo__outil" {...a}>
+              <a href={b.href} target={lienExterne(b.href) ? '_blank' : undefined} rel="noopener">
+                {b.libelle}<span class="sr-only"> (nouvel onglet)</span>
+              </a>
+              {b.consigne && <span class="diapo__outil-consigne">{b.consigne}</span>}
+            </p>
+          );
+        case 'clavier':
+          return (
+            <ul class="diapo__clavier" {...a}>
+              {b.touches.map((t) => (
+                <li>{t.touches.map((k, i) => <>{i > 0 && ' + '}<kbd>{k}</kbd></>)} {t.action}</li>
+              ))}
+            </ul>
+          );
+      }
+    })}
+  </div>
+
+  {d.notes && <div class="diapo__notes" hidden>{d.notes}</div>}
+</section>
