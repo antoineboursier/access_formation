@@ -210,6 +210,9 @@ th { background: var(--gris-clair); }
 .texte-doux { color: var(--texte-doux); }
 
 /* Boutons */
+/* L'attribut hidden l'emporte toujours sur les display des composants */
+[hidden] { display: none !important; }
+
 .bouton {
   display: inline-flex;
   align-items: center;
