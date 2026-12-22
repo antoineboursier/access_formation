@@ -1,0 +1,21 @@
+# Supports de formation : droits réservés, jamais publiés
+formations/
+*.pdf
+
+# Dépendances et builds
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
